@@ -1,0 +1,80 @@
+# The staff prompt library. SAMPLE content: review every prompt before real use.
+# Placeholders in {braces} are filled from one referral's extracted facts.
+# Allowed: any extracted fact except the ones that identify a patient
+# (patient_name, date_of_birth, referring_contact), plus {missing_items} and {summary}.
+prompts:
+  - id: missing-items-request
+    title: Ask the hospital for what is missing
+    when: The packet is incomplete and you need the referring hospital to send the rest.
+    prompt: |
+      Write a short, polite message to the case management team at {hospital}.
+      We received a recuperative care referral dated {referral_date}. Before we can
+      review it we still need the following:
+      {missing_items}
+      Ask them to send these items, say that review starts as soon as they arrive,
+      and keep it under 120 words. Do not include any patient details.
+    verify:
+      - Every item the message asks for is really listed as missing on the referral.
+      - The message contains no patient name, date of birth or record number.
+      - The hospital name is the one on the packet's first page.
+    never:
+      - The patient's name or date of birth.
+      - Diagnosis details the hospital did not need to see repeated.
+
+  - id: clinical-review-summary
+    title: Summarise the referral for clinical review
+    when: The packet is complete and a nurse or clinician needs the short version.
+    prompt: |
+      Summarise this referral for a clinical reviewer in six bullet points or fewer.
+      Use only the facts below. If a fact says it is not stated, say so; do not guess.
+      Primary diagnosis: {primary_diagnosis}
+      Other diagnoses: {secondary_diagnoses}
+      Mobility: {mobility}
+      Oxygen: {oxygen}
+      Wound care: {wound_care}
+      IV therapy: {iv_therapy}
+      Isolation: {infection_isolation}
+      Medications: {medications}
+      Behavioral risk: {behavioral_risk}
+      Expected discharge: {expected_discharge_date}
+      Program fit so far: {summary}
+    verify:
+      - Each bullet matches a fact shown under Extracted facts, with its page.
+      - Nothing was added that the packet does not say.
+      - Facts marked Unverified were read on the page before you relied on them.
+    never:
+      - The patient's name, date of birth or member number.
+      - A recommendation to accept or decline. That is the reviewer's decision.
+
+  - id: resource-call-script
+    title: Prepare a call to a community resource
+    when: You are about to phone a community resource on a client's behalf.
+    prompt: |
+      Write a 60-second phone script for a care coordinator calling a community
+      resource to ask whether they can help a client. Facts about the client's
+      situation: county {county}; housing {housing_status}; household {household};
+      preferred language {preferred_language}. Include three questions to ask about
+      eligibility and intake, and leave a blank for the resource's name.
+      Do not include any identifying details about the client.
+    verify:
+      - The county and language match the referral.
+      - The resource you call is one listed on the referral for that county.
+    never:
+      - The client's name, diagnosis or insurance details on a first call.
+
+  - id: plain-language-next-steps
+    title: Explain next steps in plain language
+    when: You need to explain to a client what happens next, in simple words.
+    prompt: |
+      Explain in plain language, at about a sixth-grade reading level and in
+      {preferred_language}, what happens after a hospital refers someone to
+      recuperative care. Cover: the referral is reviewed, missing paperwork is
+      requested, a decision is made, and a bed is arranged if accepted. The
+      expected discharge date is {expected_discharge_date}. Keep it under 150 words
+      and do not promise an outcome.
+    verify:
+      - The explanation promises nothing about acceptance or timing.
+      - A fluent speaker has checked the wording if it is not in English.
+    never:
+      - Any medical detail about the client.
+      - A promise that a bed is available.

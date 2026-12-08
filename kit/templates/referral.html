@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block main %}
+{% set ref = v.referral %}
+<a class="back" href="{{ url_for('referrals') }}">&larr; Referrals</a>
+<h1>Referral #{{ rid }}</h1>
+<p class="row">
+  <span class="badge stage">{{ ref.stage|label }}</span>
+  <span class="muted">{{ v.hours }} h in stage{% if v.stalled %} · <span class="badge bad">Stalled</span>{% endif %}</span>
+</p>
+{% if ref.blocker %}<p class="note">Blocker: {{ ref.blocker }}</p>{% endif %}
+<p class="muted">Source: {{ ref.source }}{% if ref.sender and can_edit %} from {{ ref.sender }}{% endif %} · {{ ref.page_count }} pages ·
+  <a href="{{ url_for('pdf', rid=rid) }}">Open PDF</a></p>
+
+{# G2 (root-72): follow-up documents. Its own section, outside the move form. #}
+<section id="documents">
+  <h2>Documents</h2>
+  <p>{{ v.files|length }} document{{ "s" if v.files|length != 1 }}, {{ ref.page_count }} pages in all. Page numbers run across all of them, in this order.</p>
+  <ul>{% for f in v.files %}<li>{{ f.filename }} <span class="muted">{{ f.pages }} pages</span></li>{% endfor %}</ul>
+  {% if can_edit %}
+  <form method="post" action="{{ url_for('documents.add_documents', rid=rid) }}" enctype="multipart/form-data" data-wait="add-doc-wait">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="add-doc">Add the pages the hospital sent<input id="add-doc" type="file" name="packet" accept="application/pdf" required></label>
+    <button>Add and re-read</button>
+  </form>
+  <p id="add-doc-wait" class="notice" hidden>Adding the pages. This can take a few minutes. Keep this page open.</p>
+  <p class="muted">{% if extract_mode == "live" %}Re-reading all documents together takes a few minutes.{% else %}In this mode the kit stores and shows the new pages but cannot re-read them; that needs live mode.{% endif %}</p>
+  {% endif %}
+</section>
+
+{# G11 (root-40): "Queued for reading" notice + auto-refresh while a live read waits. #}
+{% include "_queued.html" ignore missing %}
+
+{% if ref.error or not v.processed %}
+<section class="box bad">
+  <h2>Extraction did not finish</h2>
+  <p>{{ ref.error or "This packet has not been read yet." }}</p>
+  {# data-wait: app.js disables the button on submit, so a double-click cannot start two live reads. #}
+  {% if can_edit %}<form method="post" action="{{ url_for('retry', rid=rid) }}" data-wait="retry-wait"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Retry extraction</button></form>
+  <p id="retry-wait" class="notice" hidden>Reading the packet. This can take a minute or two. Keep this page open.</p>
+  <p class="muted">Uses up to 3 AI requests. Only retry after reloading this page. A timeout page usually means the reading is still running.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if v.embedded %}
+<section class="box bad">
+  <h2>This packet contains text addressed to an AI system</h2>
+  <p>It was not followed. Review the packet's source.</p>
+  {% for item in v.embedded %}
+  <p>Page {% if item.page <= ref.page_count %}<a href="{{ url_for('page', rid=rid, number=item.page) }}">{{ item.page }}</a>{% else %}{{ item.page }} (the PDF has no such page){% endif %}: <q>{{ item.quote }}</q></p>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if v.processed %}
+{% include "_assessment.html" %}
+
+{# G19/G22 (root-72): missing-items copy text + contact log. The partial brings its own <section>. #}
+{% include "_contact_log.html" ignore missing %}
+
+{% include "_resources.html" %}
+
+<section>
+  <h2>Extracted facts</h2>
+  <div class="tablewrap"><table>
+  {% for f in v.fields %}
+    <tr>
+      <th>{{ f.name|label }}</th>
+      <td>{% if f.value is none %}<span class="muted">Not stated</span>{% elif '_' in f.value and ' ' not in f.value %}{{ f.value|label }}{% else %}{{ f.value }}{% endif %}</td>
+      <td>
+        {% if f.page and f.page <= ref.page_count %}<a href="{{ url_for('page', rid=rid, number=f.page) }}">p.{{ f.page }}</a>{% elif f.page %}p.{{ f.page }} (no such page){% endif %}
+        {% if f.verified == 'yes' %}<span class="badge good">Quote found</span>
+        {% elif f.verified == 'no' %}<span class="badge bad">Unverified</span>
+        {% elif f.verified == 'scanned' %}<span class="badge warn">Scanned page, check by eye</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </table></div>
+</section>
+{% endif %}
+
+{% if can_edit and v.processed %}
+<section id="ask">
+  <h2>Ask about this referral</h2>
+  <form method="post" action="{{ url_for('ask_question', rid=rid) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Your question<input name="question" maxlength="300" required></label>
+    <button>Ask</button>
+  </form>
+  <p class="muted">{% if extract_mode == "live" %}Claude reads this packet and must quote it. Check each quote before you rely on the answer.{% else %}Saved-results mode: answers come only from the facts extracted below, with the page they came from.{% endif %}</p>
+  {% for q in asked %}
+  <div class="card">
+    <div class="row"><strong>{{ q.question }}</strong></div>
+    <p>{{ q.answer.answer }}</p>
+    {% if q.answer.unverified %}<p class="box bad">Unverified: {{ q.answer.unverified }} part(s) of this answer could not be matched to the packet. Read the pages yourself.</p>{% endif %}
+    {% for c in q.answer.citations %}
+    <div class="muted">{% if c.verified == "yes" %}Found on <a href="{{ url_for('page', rid=rid, number=c.page) }}">page {{ c.page }}</a>{% else %}NOT found on page {{ c.page }}{% endif %}: "{{ c.quote }}"</div>
+    {% endfor %}
+    <div class="muted">{{ q.asked_by }} · {{ q.asked_at|pacific }} · {{ q.mode }} mode</div>
+  </div>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>Prompts for this referral</h2>
+  <ul>{% for p in prompt_list %}<li><a href="{{ url_for('prompt_for', rid=rid, pid=p.id) }}">{{ p.title }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Move this referral</h2>
+  {% if not can_edit %}<p class="muted">Sign in as an editor to move this referral.</p>
+  {% elif v.next_stages %}
+  <form method="post" action="{{ url_for('set_stage', rid=rid) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Next stage
+      <select name="stage">{% for s in v.next_stages %}<option value="{{ s }}">{{ s|label }}</option>{% endfor %}</select>
+    </label>
+    <label>Blocker or note (optional)<input name="blocker" maxlength="300"></label>
+    {% if "accepted" in v.next_stages %}
+    {# G4: accepting is a clinical decision. The server refuses it without both fields (kit/review.py). #}
+    <fieldset class="clinical-signoff">
+      <legend>Needed to accept</legend>
+      <label>Clinical reviewer's name<input name="reviewer" maxlength="80" autocomplete="name"></label>
+      <label><input type="checkbox" name="clinically_reviewed" value="1"> A clinician reviewed this referral{% if v.decision and v.decision.review %}, including the rules that need a person's judgment{% endif %}.</label>
+    </fieldset>
+    {% endif %}
+    {% include "_outcome_fields.html" ignore missing %}
+    {# Form-field slots: each partial brings a <fieldset> only, no <form>. #}
+    {% include "_withdrawn_fields.html" ignore missing %}{# G17, root-a0 #}
+    {% include "_agreement.html" ignore missing %}{# G21, root-ce #}
+    <button>Save</button>
+  </form>
+  {% else %}<p class="muted">This referral is closed.</p>{% endif %}
+</section>
+
+{# G23 (root-40): move-in checklist once accepted. The partial brings its own <section> and form. #}
+{% include "_movein.html" ignore missing %}
+
+<section>
+  <h2>History</h2>
+  <ul>
+  {% for e in v.events %}{% set signoff = reviews.get(e.id) if reviews is defined else none %}<li>{{ e.at|pacific }} · {{ e.stage|label }} · {{ e.actor }}{% if e.blocker %} · {{ e.blocker }}{% endif %}{% if signoff %} · <strong>Clinically reviewed by {{ signoff.reviewer }}</strong>{% endif %}</li>{% endfor %}
+  {% include "_agreement_history.html" ignore missing %}{# G21, root-ce: extra <li>s #}
+  </ul>
+</section>
+{% endblock %}

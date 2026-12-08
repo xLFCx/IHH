@@ -1,0 +1,1 @@
+{% for e in agreement_events(rid) %}<li class="agreement-event">{{ e.set_at|pacific }} · {% if e.agreed %}Patient agreed to recuperative care and heard the house rules{% else %}Patient agreement marked as not given{% endif %} · {{ e.set_by }}</li>{% endfor %}

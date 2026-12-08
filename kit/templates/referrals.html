@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Referrals</h1>
+<p class="notice">Missing counts come from RCP's admission criteria; each missing item names its rule on the referral page. Stalled flags use placeholder stage time limits, not RCP's own.</p>
+{% if not rows %}<p>No referrals yet. <a href="{{ url_for('upload') }}">Upload a packet</a>.</p>{% endif %}
+{% for r in rows %}
+<a class="card" href="{{ url_for('referral', rid=r.id) }}">
+  <div class="row">
+    <strong>{{ r.patient_name or "Not yet extracted" }}</strong>
+    <span class="badge stage">{{ r.stage|label }}</span>
+  </div>
+  <div class="row muted">
+    <span>#{{ r.id }} · {{ r.county or "County not stated" }} · via {{ r.source }}</span>
+    <span>{{ r.hours }} h in stage</span>
+  </div>
+  <div class="row">
+    {% if r.error %}<span class="badge bad">Extraction failed</span>{% endif %}
+    {% if r.missing_count %}<span class="badge warn">{{ r.missing_count }} missing</span>{% endif %}
+    {% if r.stalled %}<span class="badge bad">Stalled</span>{% endif %}
+  </div>
+</a>
+{% endfor %}
+{% endblock %}

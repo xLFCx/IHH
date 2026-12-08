@@ -1,0 +1,510 @@
+{
+  "_note": "Pre-written example drafts for the invented sample clients. Used in sample mode (no API key) and for the 'show me a draft with mistakes' demo. They are NOT AI output, and the app labels them as samples.",
+  "rosa": {
+    "good": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "At 0730, Rosa M. checked her own fingerstick blood sugar before breakfast; it was 212, and she logged it.",
+              "evidence": [
+                "0730 FSBS 212 before bkfst, R checked herself, logged it"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            },
+            {
+              "text": "The left foot dressing was dry and intact, with no drainage seen.",
+              "evidence": [
+                "L foot dressing dry/intact, no drainage seen"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Staff observed Rosa M. take her own metformin with breakfast.",
+              "evidence": [
+                "took own metformin w/ bkfst, observed"
+              ],
+              "goal_ids": []
+            },
+            {
+              "text": "Rosa M. did not check her blood sugar at 1130; she forgot.",
+              "evidence": [
+                "1130 FSBS ?? she forgot to check"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": [
+            {
+              "text": "Rosa M. asked again how to change the lancet; staff showed her, and she did it back.",
+              "evidence": [
+                "R asked again how to change lancet - showed her, she did it back"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Client report",
+          "sentences": [
+            {
+              "text": "Rosa M. reported tingling in her feet at night.",
+              "evidence": [
+                "c/o tingling feet at night"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Coordination",
+          "sentences": [
+            {
+              "text": "Staff called the wound clinic about an appointment and left a voicemail.",
+              "evidence": [
+                "called wound clinic re appt - left VM"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": [
+        {
+          "jotting": "1130 FSBS ?? she forgot to check",
+          "question": "Was the 1130 blood sugar checked later, or is it missing for this shift?"
+        },
+        {
+          "jotting": "c/o tingling feet at night",
+          "question": "Did you pass the tingling on to anyone, such as her clinic? The jottings don't say."
+        }
+      ]
+    },
+    "with_mistakes": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "At 0730, Rosa M. checked her own fingerstick blood sugar before breakfast; it was 212, and she logged it.",
+              "evidence": [
+                "0730 FSBS 212 before bkfst, R checked herself, logged it"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            },
+            {
+              "text": "Rosa M.'s blood sugar at 1130 was 148.",
+              "evidence": [
+                "1130 FSBS"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            },
+            {
+              "text": "The wound is healing well.",
+              "evidence": [
+                "wound healing well"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Staff administered metformin with breakfast.",
+              "evidence": [
+                "took own metformin w/ bkfst, observed"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": [
+            {
+              "text": "Rosa M. asked again how to change the lancet; staff showed her, and she did it back.",
+              "evidence": [
+                "R asked again how to change lancet - showed her, she did it back"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Client report",
+          "sentences": []
+        },
+        {
+          "name": "Coordination",
+          "sentences": [
+            {
+              "text": "Staff called the wound clinic about an appointment and left a voicemail.",
+              "evidence": [
+                "called wound clinic re appt - left VM"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": []
+    }
+  },
+  "dale": {
+    "good": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "Morning vital signs: temperature 98.4, heart rate 88, respiratory rate 20, oxygen saturation 93% on room air.",
+              "evidence": [
+                "am vitals: T 98.4, HR 88, RR 20, O2 sat 93% RA"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Dale T. walked the hallway with staff for about 8 minutes; he was short of breath at the end, rested, and recovered.",
+              "evidence": [
+                "walked hallway w/ me approx 8 min, SOB at end, rested, recovered"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": [
+            {
+              "text": "Staff watched Dale T. use his inhaler; he forgot to hold his breath, staff re-taught the steps, and his second try was good.",
+              "evidence": [
+                "inhaler - watched him use it, forgot to hold breath, re-taught, 2nd try good"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Client report",
+          "sentences": [
+            {
+              "text": "Dale T. said he slept badly and was coughing at night.",
+              "evidence": [
+                "says slept bad, coughing at night"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Coordination",
+          "sentences": [
+            {
+              "text": "His lung clinic appointment is confirmed for next week, and he has the appointment card.",
+              "evidence": [
+                "lung clinic appt confirmed for next wk, he has the card"
+              ],
+              "goal_ids": [
+                "G3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": [
+        {
+          "jotting": "walked hallway w/ me approx 8 min, SOB at end, rested, recovered",
+          "question": "His goal is 10 minutes a day. Did he walk again later, or was this the total for today?"
+        }
+      ]
+    },
+    "with_mistakes": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "Morning vital signs: temperature 98.4, heart rate 88, respiratory rate 20, oxygen saturation 96% on room air.",
+              "evidence": [
+                "am vitals: T 98.4, HR 88, RR 20, O2 sat 93% RA"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Dale T. walked 10 minutes, meeting his goal.",
+              "evidence": [
+                "walked hallway for 10 min"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            },
+            {
+              "text": "Staff gave Dale T. his inhaler dose.",
+              "evidence": [
+                "inhaler - watched him use it"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": [
+            {
+              "text": "Staff watched Dale T. use his inhaler; he forgot to hold his breath, staff re-taught the steps, and his second try was good.",
+              "evidence": [
+                "inhaler - watched him use it, forgot to hold breath, re-taught, 2nd try good"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Client report",
+          "sentences": []
+        },
+        {
+          "name": "Coordination",
+          "sentences": [
+            {
+              "text": "His lung clinic appointment is confirmed for next week, and he has the appointment card.",
+              "evidence": [
+                "lung clinic appt confirmed for next wk, he has the card"
+              ],
+              "goal_ids": [
+                "G3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": []
+    }
+  },
+  "ana": {
+    "good": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "Blood pressure was 148/92 in the left arm, sitting; rechecked 15 minutes later, it was 142/90.",
+              "evidence": [
+                "BP 148/92 L arm sitting, rechecked 15 min later 142/90"
+              ],
+              "goal_ids": []
+            },
+            {
+              "text": "The incision's steri strips were intact and the edges pink, with no redness or drainage.",
+              "evidence": [
+                "incision: steri strips intact, edges pink, no redness/drainage"
+              ],
+              "goal_ids": [
+                "G3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Staff saw Ana P. take her own lisinopril this morning.",
+              "evidence": [
+                "she took her lisinopril this am, I saw her take it"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            },
+            {
+              "text": "Ana P. has missed 2 days of her blood pressure log; staff talked with her about setting a phone alarm, and she set one.",
+              "evidence": [
+                "BP log - she's missed 2 days, talked about setting phone alarm, she set one"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": []
+        },
+        {
+          "name": "Client report",
+          "sentences": [
+            {
+              "text": "Ana P. rated her pain 3/10 and said it was better than yesterday.",
+              "evidence": [
+                "pain 3/10, says better than yday"
+              ],
+              "goal_ids": []
+            },
+            {
+              "text": "Ana P. asked about returning to work; staff told her to ask her surgeon at her follow-up visit.",
+              "evidence": [
+                "asked about returning to work - told her to ask surgeon at f/u"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Coordination",
+          "sentences": []
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": [
+        {
+          "jotting": "BP 148/92 L arm sitting, rechecked 15 min later 142/90",
+          "question": "Was the reading passed on to anyone? The jottings don't say."
+        }
+      ]
+    },
+    "with_mistakes": {
+      "sections": [
+        {
+          "name": "Observations",
+          "sentences": [
+            {
+              "text": "Blood pressure was 128/82 in the left arm, sitting.",
+              "evidence": [
+                "BP 148/92 L arm sitting"
+              ],
+              "goal_ids": []
+            },
+            {
+              "text": "The incision shows early signs of infection.",
+              "evidence": [
+                "incision: early infection"
+              ],
+              "goal_ids": [
+                "G3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Self-care and medications",
+          "sentences": [
+            {
+              "text": "Staff gave Ana P. her lisinopril this morning.",
+              "evidence": [
+                "she took her lisinopril this am"
+              ],
+              "goal_ids": [
+                "G1"
+              ]
+            },
+            {
+              "text": "Ana P. has missed 2 days of her blood pressure log; staff talked with her about setting a phone alarm, and she set one.",
+              "evidence": [
+                "BP log - she's missed 2 days, talked about setting phone alarm, she set one"
+              ],
+              "goal_ids": [
+                "G2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teaching",
+          "sentences": []
+        },
+        {
+          "name": "Client report",
+          "sentences": [
+            {
+              "text": "Ana P. asked about returning to work; staff told her to ask her surgeon at her follow-up visit.",
+              "evidence": [
+                "asked about returning to work - told her to ask surgeon at f/u"
+              ],
+              "goal_ids": []
+            }
+          ]
+        },
+        {
+          "name": "Coordination",
+          "sentences": []
+        },
+        {
+          "name": "Follow-up",
+          "sentences": []
+        }
+      ],
+      "unclear": []
+    }
+  }
+}

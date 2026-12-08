@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Held mail</h1>
+<p class="notice">These messages were signed by their sender's own mail domain, but the sender is not approved yet. You can approve or decline the exact address. Approving a whole domain, or accepting a message whose sender could not be verified, is for an admin.</p>
+{% if not held %}<p>Nothing is waiting.</p>{% endif %}
+{% for h in held %}
+<div class="card">
+  <div class="row"><strong>{{ h.subject or "(no subject)" }}</strong> <span class="badge good">verified</span></div>
+  <div class="muted">{{ h.held_at|pacific }} · {{ h.sender }}</div>
+  <p>Attachments: {{ h.attachments }}</p>
+  {% if h.decision %}
+  <p class="muted">{{ h.decision|label }} by {{ h.decided_by }}, waiting for the next mail check.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('held_mail.held_decide', held_id=h.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button name="action" value="approve_address">Approve only {{ h.sender }}</button>
+    <button name="action" value="decline_address">Decline only {{ h.sender }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

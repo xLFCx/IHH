@@ -1,0 +1,39 @@
+{# G19 + G22: a copy-ready request for the missing items, and the hospital contact
+   log. Owned by root-72; included from referral.html as _contact_log.html. Nothing is sent. #}
+{% set f = followup(v, rid) %}
+{% if f.request %}
+<section id="missing-request">
+  <h2>Request for missing items</h2>
+  <p class="muted">Copy this into your own email or fax to the hospital. The kit sends nothing. Only the referral number identifies the patient.</p>
+  <label for="missing-request-text">Text to send</label>
+  <textarea id="missing-request-text" class="filled" readonly rows="12">{{ f.request }}</textarea>
+  <p><button type="button" data-copy="missing-request-text">Copy</button></p>
+</section>
+{% endif %}
+
+<section id="contact-log">
+  <h2>Contact log</h2>
+  <p>Last contact: {% if f.last %}<strong>{{ f.last.at|pacific }}</strong> · {{ f.last.method|capitalize }}{% if f.last.contact %} with {{ f.last.contact }}{% endif %} · logged by {{ f.last.by }}{% else %}<strong>none recorded</strong>{% endif %}</p>
+  {% if f.contacts %}
+  <div class="tablewrap"><table>
+    <caption>Every contact with the hospital about this referral, newest first</caption>
+    <thead><tr><th scope="col">When</th><th scope="col">How</th><th scope="col">Hospital contact</th><th scope="col">Note</th><th scope="col">Logged by</th></tr></thead>
+    <tbody>
+    {% for c in f.contacts %}
+      <tr><td>{{ c.at|pacific }}</td><td>{{ c.method|capitalize }}</td><td>{{ c.contact }}</td><td>{{ c.note }}</td><td>{{ c.by }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if can_edit %}
+  <form method="post" action="{{ url_for('followup.log_contact', rid=rid) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="contact-method">How
+      <select id="contact-method" name="method">{% for m in f.methods %}<option value="{{ m }}">{{ m|capitalize }}</option>{% endfor %}</select>
+    </label>
+    <label for="contact-name">Hospital contact<input id="contact-name" name="contact" maxlength="{{ f.max_contact }}"></label>
+    <label for="contact-note">Note (no patient details)<input id="contact-note" name="note" maxlength="{{ f.max_note }}"></label>
+    <button>Log contact</button>
+  </form>
+  {% endif %}
+</section>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Staff notifications</h1>
+<p><a href="{{ url_for('notify_admin.guide') }}">Staff guide</a>: how notifications work, in plain words. Any signed-in staff member can read it.</p>
+<p class="notice">The system can tell staff when a referral arrives, when a packet has been read and graded, when information is missing, when a referral needs clinical approval, and when email is held for sender approval. Messages carry only the referral number, what happened, the time and a link. The link needs a sign-in, so no patient details leave the system.</p>
+{% if result %}<p class="notice">{{ result }}</p>{% endif %}
+
+<h2>Master switch</h2>
+<div class="card">
+  <div class="row"><strong>All notifications</strong>
+    {% if master.on %}<span class="badge good">On</span>{% else %}<span class="badge bad">Off</span>{% endif %}</div>
+  <p class="muted">{% if master.on %}Channels that are switched on below are sending.{% else %}Nothing is sent while this is off. Test buttons still work.{% endif %}</p>
+  <form method="post" action="{{ url_for('notify_admin.switch') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="name" value="master">
+    {% if master.on %}<button name="action" value="off">Turn all off</button>{% else %}<button name="action" value="on">Turn on</button>{% endif %}
+  </form>
+</div>
+{% if not base_url_set %}<p class="muted">NOTIFY_BASE_URL is not set, so messages will have no link.</p>{% endif %}
+
+<h2>Channels</h2>
+{% for r in rows %}{% set c = r.channel %}{% set sw = r.switch %}
+<div class="card" id="channel-{{ c.name }}">
+  <div class="row"><strong>{{ c.label }}</strong>
+    {% if r.state == "on" %}<span class="badge good">On</span>
+    {% elif r.state == "off" %}<span class="badge bad">Off</span>
+    {% else %}<span class="badge">Not configured</span>{% endif %}</div>
+  {% if r.state == "not_configured" %}
+  <p class="muted">Missing: {{ c.missing()|join(", ") }}. IT adds these to the server's settings file; they cannot be entered here.</p>
+  {% elif sw.on and not master.on %}
+  <p class="muted">Switched on, but the master switch is off.</p>
+  {% endif %}
+  <details><summary>Settings it reads</summary>
+  <div class="tablewrap"><table>
+    {% for key, state in c.describe() %}<tr><td><code>{{ key }}</code></td><td>{{ state }}</td></tr>{% endfor %}
+  </table></div></details>
+  <form method="post" action="{{ url_for('notify_admin.switch') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="name" value="{{ c.name }}">
+    <label>Sends
+      <select name="events">
+        {% for choice in choices %}<option value="{{ choice }}" {% if sw.events == choice %}selected{% endif %}>{{ {"all": "every update", "action": "only when a person is needed", "none": "nothing"}[choice] }}</option>{% endfor %}
+      </select></label>
+    <button name="action" value="">Save</button>
+    {% if sw.on %}<button name="action" value="off">Switch off</button>{% else %}<button name="action" value="on">Switch on</button>{% endif %}
+  </form>
+  <form method="post" action="{{ url_for('notify_admin.system') }}" data-system="{{ c.name }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="name" value="{{ c.name }}">
+    <p>System alerts for IT: <strong>{{ "on" if system[c.name] else "off" }}</strong>
+    {% if system[c.name] %}<button name="action" value="off">Turn off</button>{% else %}<button name="action" value="on">Turn on</button>{% endif %}
+    <span class="muted">Problems and recoveries from the watchdog (check names only), sent in addition to the choice above. The master switch stops these too.</span></p>
+  </form>
+  {% if r.state != "not_configured" %}
+  <form method="post" action="{{ url_for('notify_admin.test', name=c.name) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button>Send a test</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+
+<h2>Events</h2>
+<div class="tablewrap"><table>
+  <tr><th>Event</th><th>Kind</th><th>Message</th></tr>
+  {% for name, (level, title) in events.items() %}{% if name != "test" %}
+  <tr><td><code>{{ name }}</code></td>
+    <td>{% if name.startswith("system_") %}<span class="badge">IT</span>{% elif level == "action" %}<span class="badge bad">needs a person</span>{% else %}<span class="badge">update</span>{% endif %}</td>
+    <td>{{ title }}</td></tr>
+  {% endif %}{% endfor %}
+</table></div>
+
+<h2>Switch changes</h2>
+{% if not changes %}<p>No changes yet. Every switch starts off.</p>{% endif %}
+{% if changes %}
+<div class="tablewrap"><table>
+  <tr><th>When</th><th>Switch</th><th>Change</th><th>By</th></tr>
+  {% for ch in changes %}
+  <tr><td>{{ ch.changed_at|pacific }}</td><td>{{ ch.name }}</td><td>{{ ch.old }} → {{ ch.new }}</td><td>{{ ch.changed_by }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+<h2 id="log">Recent notifications</h2>
+{% if not log %}<p>Nothing sent yet.</p>{% endif %}
+{% if log %}
+<div class="tablewrap"><table>
+  <tr><th>When</th><th>What</th><th>Channel</th><th>Result</th></tr>
+  {% for e in log %}
+  <tr><td>{{ e.created_at|pacific }}</td><td>{{ e.title }}</td><td>{{ e.channel or "—" }}</td>
+    <td>{% if e.status == "sent" %}<span class="badge good">sent</span>{% elif e.status in ("failed", "unknown") %}<span class="badge bad">{{ e.status }}</span>{% elif e.status %}<span class="badge">{{ e.status }}</span>{% else %}<span class="muted">not sent (no channel on)</span>{% endif %}
+      {% if e.note %}<span class="muted">{{ e.note }}</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+<p><a href="{{ url_for('admin.index') }}">Admin</a></p>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% set here = request.endpoint or "" %}
+{% macro navlink(endpoint, text, count=0) -%}
+<li><a href="{{ url_for(endpoint) }}"{% if here == endpoint or (endpoint.endswith('.index') and here.startswith(endpoint[:-5])) %} aria-current="page"{% endif %}>{{ text }}{% if count %} <span class="badge bad nav-count" aria-label="{{ count }} need attention">{{ count }}</span>{% endif %}</a></li>
+{%- endmacro %}
+{# The needs-attention count sits on Admin for admins, on Board for everyone else who edits. #}
+{% set needs = attention_count if attention_count is defined else 0 %}
+<header class="site-header">
+  {# Inside the header landmark, so screen readers find it (axe "region"). #}
+  <div class="banner">Demo site: made-up samples plus RCP's de-identified Impact Lab packets. Never enter identifiable patient information.</div>
+  <div class="inner">
+    <a class="brand" href="{{ url_for('referrals') if can_edit else (url_for('guide') if user else url_for('auth.signin')) }}">
+      <img src="{{ url_for('static', filename='img/logo-light.svg') }}" alt="Referral Intake" width="176" height="30">
+      <span class="product">{{ title }}</span>
+    </a>
+    {% if public and user %}
+    <div class="account">
+      <span class="who">{{ user }}{% if role %}<span class="role">{{ role }}</span>{% endif %}</span>
+      <form class="inline" method="post" action="{{ url_for('auth.signout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="quiet">Sign out</button>
+      </form>
+    </div>
+    {% elif public and here != 'auth.signin' and not gated %}
+    <a class="signin" href="{{ url_for('auth.signin') }}">Sign in</a>
+    {% endif %}
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      {% if can_edit %}
+      {{ navlink('referrals', 'Referrals') }}
+      {{ navlink('board', 'Board', 0 if can_admin else needs) }}
+      {% endif %}
+      {% if user %}
+      {{ navlink('guide', 'Guide') }}
+      {{ navlink('prompt_library', 'Prompts') }}
+      <li><a href="{{ url_for('shiftnote.form') }}"{% if here.startswith('shiftnote.') %} aria-current="page"{% endif %}>Shift note</a></li>
+      {% endif %}
+      {% if can_edit %}
+      <li class="sep" aria-hidden="true"></li>
+      {{ navlink('intake', 'Intake log') }}
+      {{ navlink('upload', 'Upload') }}
+      {% if can_triage is defined and can_triage %}{{ navlink('held_mail.held', 'Held mail') }}{% endif %}
+      {% if can_admin is not defined or can_admin %}{{ navlink('admin.index', 'Admin', needs) }}{% endif %}
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="inner">
+    <img src="{{ url_for('static', filename='img/logo-light.svg') }}" alt="Referral Intake" width="129" height="22">
+    <div class="status">
+      <span>Extraction: {{ extract_mode }} mode.</span>
+      <span>Email intake: {{ "on" if email_enabled else "off" }}.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

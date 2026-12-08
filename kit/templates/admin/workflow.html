@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}">
+<script src="{{ url_for('static', filename='workflow.js') }}" defer></script>
+<h1>{{ map.title }}</h1>
+<p>Every step a hospital referral can take, from the email or upload to the decision, with the gaps marked where the process has no step yet. The stages and stall times below are read from the running system.</p>
+<p class="muted">Steps and gaps as of {{ map.updated }} · {{ open_gaps|length }} gaps open, {{ high|length }} of them high</p>
+<p class="links">{% for key, (file, label, download) in pdfs.items() %}<a href="{{ url_for('workflow_map.pdf', name=key) }}">{{ label }} (PDF)</a> {% endfor %}</p>
+
+<h2>Referral journey</h2>
+<p class="wf-legend"><span class="badge good">live</span> in use <span class="badge warn">building</span> a team is on it <span class="badge bad">gap</span> no step exists yet</p>
+<p class="wf-filters" data-wf-filters hidden>
+  <button type="button" class="quiet" data-wf-show="all" aria-pressed="true">Everything</button>
+  <button type="button" class="quiet" data-wf-show="gap" aria-pressed="false">Gaps only</button>
+</p>
+<div class="tablewrap wf-scroll"><table class="wf-grid" data-wf-grid>
+  <thead><tr><th scope="col">Who</th>{% for p in map.phases %}<th scope="col"><span class="wf-step">{{ loop.index }}</span> {{ p.name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <th scope="row">{{ row.actor.name }}<span class="wf-note">{{ row.actor.note }}</span></th>
+    {% for cell in row.cells %}
+    <td>{% for n in cell %}
+      <div class="wf-node wf-{{ n.state }}" data-wf-state="{{ n.state }}">
+        <strong>{{ n.title }}</strong>
+        <span class="wf-text">{{ n.text }}</span>
+        <span class="wf-tags"><span class="badge {{ {'live': 'good', 'building': 'warn', 'gap': 'bad'}[n.state] }}">{{ n.state }}</span>{% if n.gap %} <a class="badge" href="#{{ n.gap|lower }}">{{ n.gap }}</a>{% endif %}</span>
+      </div>
+    {% endfor %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Stages</h2>
+<p>Reading puts a referral in Extracted or Needs info. People make every other move. Stall times are placeholders until RCP confirms them.</p>
+<div class="tablewrap"><table>
+  <tr><th>Stage</th><th>Counts as stalled after</th><th>Can move to</th></tr>
+  {% for s in stages %}
+  <tr>
+    <th>{{ s.stage|label }}</th>
+    <td>{% if s.final %}final{% elif s.hours is not none %}{{ s.hours }} h{% else %}not set{% endif %}</td>
+    <td>{% for nxt in s.next %}{{ nxt|label }}{% if not loop.last %}, {% endif %}{% else %}nothing{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+
+<h2>Beside the referral</h2>
+<div class="wf-side">
+  {% for side in map.side %}
+  <div class="card">
+    <h3>{{ side.title }}</h3>
+    <p class="muted">{{ side.who }}</p>
+    <ol>{% for text, state in side.steps %}<li>{{ text }} <span class="badge {{ {'live': 'good', 'building': 'warn', 'gap': 'bad'}[state] }}">{{ state }}</span></li>{% endfor %}</ol>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>Gaps</h2>
+<div class="tablewrap"><table>
+  <tr><th>Gap</th><th>Severity</th><th>Status</th><th>What happens</th></tr>
+  {% for g in map.gaps %}
+  <tr id="{{ g.id|lower }}">
+    <th>{{ g.id }} {{ g.title }}</th>
+    <td><span class="badge {{ {'high': 'bad', 'medium': 'warn', 'low': ''}[g.severity] }}">{{ g.severity }}</span></td>
+    <td>{{ g.state }}</td>
+    <td>{{ g.text }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="links"><a href="{{ url_for('admin.index') }}">Administration</a> <a href="{{ url_for('board') }}">Board</a> <a href="{{ url_for('status.page') }}">System status</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Upload a referral packet</h1>
+<p class="notice">Reading a packet takes about 2 minutes. If you see a timeout page, wait 2 minutes and open <a href="{{ url_for('referrals') }}">Referrals</a>; the packet will be there.</p>
+{% if error %}<p class="box bad">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" data-wait="wait">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>PDF file (up to {{ limit_mb }} MB)<input type="file" name="packet" accept="application/pdf"></label>
+  <button>Upload</button>
+</form>
+<p id="wait" class="notice" hidden>Reading the packet. This can take a minute or two. Keep this page open.</p>
+{% if extract_mode == "fixtures" %}
+<p class="notice">Fixtures mode: only the sample packets in samples/ can be read. Other PDFs are stored but not extracted.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your note · {{ title }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('shiftnote.form', client=client.id) }}">Draft another note</a></p>
+<h1>Note for {{ client.label }}</h1>
+<p class="notice">You reviewed every sentence{% if removed %} and removed {{ removed }}{% endif %}{% if confirmed %}; {{ confirmed }} you confirmed yourself{% endif %}. {% if mode == "live" %}Drafted with AI help.{% else %}Drafted from a pre-written sample, not by AI.{% endif %} Paste it into the record only after you have read it once more.</p>
+<p class="shiftnote-recorded">This site keeps a count, not the note. It recorded only: the time, {% if public %}who was signed in, {% endif %}whether the draft was a sample or AI, how many sentences you kept, removed and edited, and how many checks of each kind the draft raised. The note, your jottings and the client's name are not stored anywhere on this site.</p>
+<label for="note">Your note, ready to copy</label>
+<textarea id="note" class="filled" readonly rows="12">{{ note }}</textarea>
+<p><button type="button" data-copy="note">Copy</button></p>
+
+{% if checked.left_out %}
+<div class="box warn">
+  <p><strong>Jottings not in the note:</strong></p>
+  <ul class="plain">{% for line in checked.left_out %}<li><q>{{ line }}</q></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if checked.goals_without_evidence %}
+<div class="box">
+  <p><strong>Care plan goals with nothing documented today.</strong> The health plan reads these notes at the next review:</p>
+  <ul class="plain">{% for g in checked.goals_without_evidence %}<li><span class="badge badge--cant-tell">{{ g.id }}</span> {{ g.text }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if unclear %}
+<div class="box warn">
+  <p><strong>Still open from the draft:</strong></p>
+  <ul class="plain">{% for u in unclear %}<li>{{ u.question }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}

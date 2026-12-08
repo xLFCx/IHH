@@ -1,0 +1,38 @@
+{
+  "_note": "Every client here is INVENTED for the hackathon. None is a real RCP client. Care plan goals are written by the team as examples, not taken from RCP records.",
+  "clients": [
+    {
+      "id": "rosa",
+      "label": "Rosa M. (invented)",
+      "summary": "58, diabetes, healing wound on left foot",
+      "goals": [
+        {"id": "G1", "text": "Checks her own blood sugar before meals and logs it, without reminders"},
+        {"id": "G2", "text": "Keeps the left foot dressing clean and dry and goes to wound clinic"},
+        {"id": "G3", "text": "Has a follow-up visit booked with primary care before discharge"}
+      ],
+      "sample_jottings": "0730 FSBS 212 before bkfst, R checked herself, logged it\ntook own metformin w/ bkfst, observed\nL foot dressing dry/intact, no drainage seen\nR asked again how to change lancet - showed her, she did it back\nc/o tingling feet at night\ncalled wound clinic re appt - left VM\n1130 FSBS ?? she forgot to check"
+    },
+    {
+      "id": "dale",
+      "label": "Dale T. (invented)",
+      "summary": "64, recovering from pneumonia, COPD",
+      "goals": [
+        {"id": "G1", "text": "Uses his inhaler correctly on his own"},
+        {"id": "G2", "text": "Walks 10 minutes a day"},
+        {"id": "G3", "text": "Keeps his lung clinic appointment"}
+      ],
+      "sample_jottings": "am vitals: T 98.4, HR 88, RR 20, O2 sat 93% RA\ninhaler - watched him use it, forgot to hold breath, re-taught, 2nd try good\nwalked hallway w/ me approx 8 min, SOB at end, rested, recovered\nsays slept bad, coughing at night\nlung clinic appt confirmed for next wk, he has the card"
+    },
+    {
+      "id": "ana",
+      "label": "Ana P. (invented)",
+      "summary": "45, after abdominal surgery, high blood pressure",
+      "goals": [
+        {"id": "G1", "text": "Takes her blood pressure medicine as prescribed, on her own"},
+        {"id": "G2", "text": "Keeps a daily blood pressure log"},
+        {"id": "G3", "text": "Incision heals without infection"}
+      ],
+      "sample_jottings": "BP 148/92 L arm sitting, rechecked 15 min later 142/90\nshe took her lisinopril this am, I saw her take it\nBP log - she's missed 2 days, talked about setting phone alarm, she set one\nincision: steri strips intact, edges pink, no redness/drainage\npain 3/10, says better than yday\nasked about returning to work - told her to ask surgeon at f/u"
+    }
+  ]
+}

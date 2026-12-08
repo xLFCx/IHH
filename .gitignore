@@ -1,0 +1,15 @@
+# Never commit data, credentials or generated packets.
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/
+fixtures/
+samples/
+kit/assets/
+app.env
+intake.env
+*.bak.*
+*.db
+*.log

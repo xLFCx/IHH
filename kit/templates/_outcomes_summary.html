@@ -1,0 +1,44 @@
+{# G9: counts only. No names and no free text from the outcome records. #}
+{% set o = outcome_summary() %}
+<h2>Outcomes</h2>
+<div class="tablewrap"><table>
+  <tr><th>Declined</th><td>{{ o.declined }}</td></tr>
+  <tr><th>Declined with an "other" reason only</th><td>{{ o.declined_other_only }}</td></tr>
+  <tr><th>Declined before reasons were recorded</th><td>{{ o.declined_unrecorded }}</td></tr>
+  <tr><th>Placed</th><td>{{ o.placed }}</td></tr>
+  <tr><th>Placed with a program or bed recorded</th><td>{{ o.placed_with_program }}</td></tr>
+  <tr><th>Placed with a move-in date recorded</th><td>{{ o.placed_with_move_in }}</td></tr>
+</table></div>
+{% if o.by_rule %}
+<h3>Declines by rule</h3>
+<div class="tablewrap"><table>
+  <tr><th>Rule</th><th>Declines</th></tr>
+  {% for rule, count in o.by_rule %}<tr><th>{{ rule }}</th><td>{{ count }}</td></tr>{% endfor %}
+</table></div>
+{% else %}
+<p class="muted">No decline has a rule recorded yet.</p>
+{% endif %}
+<h3>Withdrawals</h3>
+<div class="tablewrap"><table>
+  <tr><th>Withdrawn</th><td>{{ o.withdrawn }}</td></tr>
+  <tr><th>Withdrawn before reasons were recorded</th><td>{{ o.withdrawn_unrecorded }}</td></tr>
+</table></div>
+{% if o.withdrawn_by_reason %}
+<h3>Withdrawals by reason</h3>
+<div class="tablewrap"><table>
+  <tr><th>Reason</th><th>Withdrawals</th></tr>
+  {% for code, count in o.withdrawn_by_reason %}<tr><th>{{ o.reason_labels.get(code, code) }}</th><td>{{ count }}</td></tr>{% endfor %}
+</table></div>
+<h3>Withdrawals by stage</h3>
+<div class="tablewrap"><table>
+  <tr><th>Stage it left</th><th>Withdrawals</th></tr>
+  {% for stage, count in o.withdrawn_by_stage %}<tr><th>{{ stage|label }}</th><td>{{ count }}</td></tr>{% endfor %}
+</table></div>
+<h3>Withdrawals by who</h3>
+<div class="tablewrap"><table>
+  <tr><th>Withdrawn by</th><th>Withdrawals</th></tr>
+  {% for who, count in o.withdrawn_by_who %}<tr><th>{{ o.who_labels.get(who, who) }}</th><td>{{ count }}</td></tr>{% endfor %}
+</table></div>
+{% else %}
+<p class="muted">No withdrawal has a reason recorded yet.</p>
+{% endif %}

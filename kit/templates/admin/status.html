@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>System status</h1>
+<p class="muted">Checked {{ checked_at|pacific }} · version {{ version }}</p>
+
+{% include "_attention.html" %}
+
+<h2>Health checks</h2>
+<div class="tablewrap"><table>
+  <tr><th>Check</th><th>Result</th><th>Detail</th></tr>
+  {% for c in checks %}
+  <tr>
+    <th>{{ c.name|label }}</th>
+    <td>{% if c.ok is none %}<span class="badge">not checked</span>{% elif c.ok %}<span class="badge good">ok</span>{% else %}<span class="badge bad">problem</span>{% endif %}</td>
+    <td>{{ c.detail }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="muted">Monitors read <code>/healthz/deep</code>, which shows only ok or degraded and the check names. IT is alerted when it turns degraded and again when it recovers.</p>
+
+{% if usage %}
+<p data-usage><strong>AI requests:</strong> {{ usage.used }} of {{ usage.limit }} used in the last 24 hours, about {{ usage.packets_left }} packet{{ "s" if usage.packets_left != 1 }} left today (each packet uses up to 3).</p>
+{% endif %}
+
+<h2>Intake, last 7 days</h2>
+<p class="muted">Email and uploads together, by day (Pacific). Held mail waits on <a href="{{ url_for('admin.mail') }}">Mail approvals</a>; every message is on the <a href="{{ url_for('intake') }}">Intake log</a>.</p>
+<div class="tablewrap"><table>
+  <tr><th>Day</th><th>Became referrals</th><th>Refused</th><th>Held for approval</th></tr>
+  {% for d in activity %}
+  <tr><th>{{ d.day }}</th><td>{{ d.accepted }}</td><td>{{ d.rejected }}</td><td>{{ d.held }}</td></tr>
+  {% endfor %}
+</table></div>
+
+<h2>Senders today</h2>
+<p class="muted">Everything that arrived since midnight Pacific ({{ today|pacific }}), by sender. Counts only. Each message is counted on the day it first arrived, even if it was released or refused later.</p>
+{% if not senders_today %}<p>Nothing has arrived today.</p>{% else %}
+<div class="tablewrap"><table>
+  <tr><th>Sender</th><th>Received</th><th>Became referrals</th><th>Released from hold</th><th>Waiting for approval</th><th>Rejected</th><th>Last arrived</th></tr>
+  {% for r in senders_today %}
+  <tr><th>{{ r.sender }}</th><td>{{ r.received }}</td><td>{{ r.accepted }}</td><td>{{ r.released }}</td><td>{% if r.held %}<a href="{{ url_for('admin.mail') }}">{{ r.held }}</a>{% else %}0{% endif %}</td><td>{{ r.rejected }}</td><td>{{ r.last|pacific }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+<h2 id="limits">Stall thresholds</h2>
+{% if limits_all_set %}
+<p class="notice">Time limits set by RCP. A referral that stays in a stage longer than this counts as stalled on the Board and in "Needs attention".</p>
+{% else %}
+<p class="notice">Placeholder values; RCP to confirm. A referral that stays in a stage longer than this counts as stalled on the Board and in "Needs attention". Unset limits come from <code>{{ stages_file }}</code>.</p>
+{% endif %}
+<p data-clock="{{ thresholds.clock.kind }}"><strong>Clock:</strong> {{ thresholds.clock.kind }}: {{ thresholds.clock.describe() }}. Held mail is counted in every hour.</p>
+{% if limit_error %}<p class="notice" role="alert">{{ limit_error }}. Nothing was saved.</p>{% endif %}
+<form method="post" action="{{ url_for('status.set_limits') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="tablewrap"><table>
+    <tr><th>Limit</th><th>Hours</th><th>Source</th></tr>
+    {% for r in limit_rows %}
+    <tr data-limit="{{ r.name }}">
+      <th><label for="limit-{{ r.name }}">{{ "Held mail (waiting for a sender decision)" if r.name == "held_mail_hours" else r.name|label }}</label></th>
+      <td><input id="limit-{{ r.name }}" name="{{ r.name }}" type="number" step="0.5" min="0.5" max="{{ max_limit_hours }}" value="{{ '%g'|format(r.hours) }}" inputmode="decimal"> {{ "hours" if r.name == "held_mail_hours" or thresholds.clock.kind != "business" else "business hours" }}</td>
+      <td>{% if r.set_by %}Set by {{ r.set_by }} at {{ r.set_at|pacific }}{% else %}Default (placeholder){% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p><button>Save limits</button> <span class="muted">More than 0 and at most {{ max_limit_hours }} hours. Every change is logged.</span></p>
+</form>
+<form method="post" action="{{ url_for('status.reset_limits') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><button class="quiet">Reset all to the defaults</button></p>
+</form>
+{% if limit_history %}
+<details><summary>Change history</summary>
+<div class="tablewrap"><table>
+  <tr><th>When</th><th>Who</th><th>Limit</th><th>From</th><th>To</th></tr>
+  {% for h in limit_history %}
+  <tr><td>{{ h.set_at|pacific }}</td><td>{{ h.set_by }}</td><td>{{ h.name|label }}</td><td>{{ '%g'|format(h.old_hours) if h.old_hours is not none else "default" }}</td><td>{{ "default" if h.new_hours < 0 else '%g'|format(h.new_hours) }}</td></tr>
+  {% endfor %}
+</table></div>
+</details>
+{% endif %}
+
+<h2>Recent decisions</h2>
+{% if not decisions %}<p>No one has approved a sender or moved a referral yet.</p>{% else %}
+<div class="tablewrap"><table>
+  <tr><th>When (Pacific)</th><th>Who</th><th>What</th><th>On</th></tr>
+  {% for d in decisions %}
+  <tr><td>{{ d.at|pacific }}</td><td>{{ d.actor }}</td><td>{{ d.what|label }}</td><td>{{ d.subject }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+<p class="muted">Sign-ins are on <a href="{{ url_for('auth.signins') }}">Accounts and sign-ins</a>.</p>
+
+<h2>Software and dependencies</h2>
+{% if deps_off %}
+<p class="notice">{{ deps_off|length }} installed package{{ "s" if deps_off|length != 1 }} differ from the pinned list. The next deploy installs the pinned versions.</p>
+{% else %}
+<p>Every pinned package is installed at its pinned version.</p>
+{% endif %}
+<div class="tablewrap"><table>
+  <tr><th>Package</th><th>Pinned</th><th>Installed</th></tr>
+  {% for d in deps %}
+  <tr><th>{{ d.name }}</th><td>{{ d.pinned }}</td><td>{% if d.ok %}{{ d.installed }}{% else %}<span class="badge warn">{{ d.installed or "missing" }}</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+
+<h2 id="updates">Updates and security</h2>
+{% if not upd.ran %}
+<p class="notice">The update and security check has not run yet.</p>
+{% else %}
+<p class="muted">Last checked {{ upd.checked_at|pacific }}{% if upd.stale %} <span class="badge warn">over a week ago</span>{% endif %}.</p>
+{% if not upd.ok %}<p class="notice" role="alert">The last check failed: {{ upd.error }}. The lists below are from the last check that worked.</p>{% endif %}
+{% if upd.vulnerable %}
+<p class="notice" role="alert">{{ upd.vulnerable|length }} installed package{{ "s" if upd.vulnerable|length != 1 }} with a published security advisory. Update the pin in requirements.txt (or the package that pulls it in), run the tests, deploy.</p>
+<div class="tablewrap"><table>
+  <tr><th>Package</th><th>Installed</th><th>Advisories</th></tr>
+  {% for p in upd.vulnerable %}
+  <tr><th>{{ p.name }}{% if not p.direct %} <span class="muted">(pulled in by another package)</span>{% endif %}</th><td>{{ p.installed }}</td><td>{% for a in p.advisories %}<a href="{{ upd.advisory_url.format(id=a) }}" rel="noopener noreferrer" target="_blank">{{ a }}</a> {% endfor %}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p>No published security advisories for any installed package.</p>
+{% endif %}
+{% if upd.updates %}
+<div class="tablewrap"><table>
+  <tr><th>Package</th><th>Pinned</th><th>Newest release</th></tr>
+  {% for p in upd.updates %}<tr><th>{{ p.name }}</th><td>{{ p.pinned }}</td><td>{{ p.latest }}</td></tr>{% endfor %}
+</table></div>
+{% else %}
+<p>Every pinned package is at its newest release.</p>
+{% endif %}
+{% endif %}
+<form method="post" action="{{ url_for('status.check_updates') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><button>Check now</button> <span class="muted">Asks PyPI and OSV.dev about package names and versions only. Installs nothing. Schedule it weekly with <code>python -m tools.check_updates</code> (see the README).</span></p>
+</form>
+
+{% include "_outcomes_summary.html" %}
+
+<h2>Resource entries to re-check</h2>
+{% if not recheck %}<p>Every resource entry is high confidence and checked recently.</p>{% else %}
+<p>Confirm these with the organization before giving them to a client.</p>
+<div class="tablewrap"><table>
+  <tr><th>Resource</th><th>Why</th></tr>
+  {% for r in recheck %}<tr><th>{{ r.name }}</th><td>{{ r.why }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% include "admin/_shiftnote_usage.html" %}
+
+<h2>What the checks mean and what to do</h2>
+<dl class="explain">
+  <dt>Database</dt>
+  <dd>The referral database answers and passes its own consistency check. If it fails, stop making changes and call IT; last night's copy is in the backup.</dd>
+  <dt>Mail poller</dt>
+  <dd>The program that reads the intake mailbox about once a minute. If it stops, emailed referrals wait in the mailbox (nothing is lost) and uploads still work. IT restarts it.</dd>
+  <dt>Notifier</dt>
+  <dd>Sends staff notifications. It runs once a notification channel is set up; "not checked" means none is. Which events go out is chosen on the notifications page.</dd>
+  <dt>Disk</dt>
+  <dd>Free space for the database and stored packets. Below 10% free, IT clears space before new packets are refused.</dd>
+  <dt>Backup</dt>
+  <dd>A copy of the database and packets is taken every night and kept for a week. A problem here means last night's copy is missing.</dd>
+  <dt>AI requests</dt>
+  <dd>In live mode reading a packet uses up to three AI requests from a rolling 24-hour allowance. When it runs out, new packets wait with a Retry extraction button until older requests are more than 24 hours old.</dd>
+  <dt>Software and dependencies</dt>
+  <dd>The pinned versions are what the kit was tested with. A difference means the next deploy will put the pinned version back.</dd>
+</dl>
+<p class="muted">IT is alerted automatically when any check above turns into a problem and again when it recovers. Staff only need to act on the items in "Needs attention".</p>
+<p class="links"><a href="{{ url_for('admin.index') }}">Back to administration</a></p>
+{% endblock %}

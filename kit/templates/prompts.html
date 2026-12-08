@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Prompt library</h1>
+<p class="notice">Reusable prompts for referral work. Each one says what to check afterwards and what never to include. Sign in and open a referral to get a prompt filled with that referral's facts, with the patient's name left out.</p>
+{% for p in prompt_list %}
+<div class="card">
+  <h2>{{ p.title }}</h2>
+  <p><strong>When to use it:</strong> {{ p.when }}</p>
+  <pre class="prompt">{{ p.prompt }}</pre>
+  <p><strong>What to check afterwards</strong></p>
+  <ul class="plain">{% for item in p.verify %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p><strong>Never include</strong></p>
+  <ul class="plain">{% for item in p.never %}<li>{{ item }}</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+<p class="muted">These prompts live in a plain text file (rules/prompts.yaml) and can be changed without a developer.</p>
+{% endblock %}

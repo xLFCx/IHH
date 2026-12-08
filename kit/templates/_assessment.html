@@ -1,0 +1,113 @@
+{# Challenge 1: the recommendation from RCP's admission criteria and the rules that
+   drove it. Owned by the rule-grading lane; styled by the design pass. #}
+{% set d = v.decision %}
+{% macro cite(item) -%}
+  {% if item.page and item.page <= v.referral.page_count %}<a href="{{ url_for('page', rid=rid, number=item.page) }}">p.{{ item.page }}</a>{% elif item.page %}p.{{ item.page }} (the PDF has no such page){% endif %}
+  {% if item.quote %}<q>{{ item.quote }}</q>{% endif %}
+  {% if item.verified == "yes" %}<span class="badge badge--met">Quote found</span>
+  {% elif item.verified == "no" %}<span class="badge badge--not-met">Quote not found, check the page</span>
+  {% elif item.verified == "scanned" %}<span class="badge badge--cant-tell">Scanned page, check by eye</span>{% endif %}
+{%- endmacro %}
+{% macro badge(x) -%}
+  <span class="badge {{ {'pass': 'badge--met', 'fail': 'badge--not-met', 'unknown': 'badge--cant-tell'}.get(x.status, '') }}">{{ x.label }}</span>
+{%- endmacro %}
+{% macro grades(items, caption) %}
+<div class="tablewrap"><table>
+  <caption>{{ caption }}</caption>
+  <thead><tr><th scope="col">Rule</th><th scope="col">RCP's wording</th><th scope="col">Grade</th><th scope="col">Where in the packet</th></tr></thead>
+  <tbody>
+  {% for x in items %}
+  <tr>
+    <th scope="row">{{ x.rule.id }}</th>
+    <td>{{ x.rule.text }}
+      {% if x.reason %}<p>{{ x.reason }}</p>{% endif %}
+      {% if x.status == "fail" and x.reason_check == "unsupported" %}<p class="reason-check">Reason mentions {{ x.unsupported|join(", ") }}, not found in the packet text: check the page</p>{% endif %}
+      {% for note in v.gaps.get(x.rule.id, ()) %}<p class="note"><strong>The written rules don't settle this:</strong> {{ note }}</p>{% endfor %}
+    </td>
+    <td>{{ badge(x) }}
+      {#- Reason check (label only; it never changes the recommendation). Only failing grades are checked. #}
+      {% if x.status == "fail" and x.reason_check == "unsupported" %}<span class="badge badge--needs-info">Reason not found in the packet</span>
+      {% elif x.status == "fail" and x.reason_check == "cant_check" %}<span class="badge badge--cant-tell">Quote not found on the page; check by eye</span>{% endif %}
+    </td>
+    <td>{{ cite(x) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+<section id="assessment">
+  <h2>Recommendation</h2>
+  {% if not d %}
+  <p>This packet has not been graded against RCP's admission criteria yet.</p>
+  {% else %}
+  <p><span class="badge badge--{{ d.recommendation|replace('_', '-') }}">{{ {'approve': 'Approve', 'deny': 'Deny', 'needs_info': 'Needs more information', 'clinical_review': 'Clinical review'}[d.recommendation] }}</span></p>
+  {% set unconfirmed = d.deciding|selectattr("reason_check", "in", ["unsupported", "cant_check"])|list %}
+  {% if d.recommendation == "deny" and unconfirmed %}<p class="box warn unconfirmed">{{ unconfirmed|length }} deciding reason(s) could not be confirmed on the page — check before declining.</p>{% endif %}
+  <p>{{ v.summary }}</p>
+  {% if d.recommendation == "clinical_review" %}<p class="box warn">The deny reasons could not be confirmed on the page. A clinician should read the rules below before declining.</p>{% endif %}
+  {% if d.conditional %}<p class="notice">Conditional accept possible, pending: {% for x in d.conditional %}<span class="id">{{ x.rule.id }}</span>{% if not loop.last %}, {% endif %}{% endfor %}. No clinical question is open; only these documents or arrangements.</p>{% endif %}
+  <p class="muted">A recommendation from RCP's written admission criteria. The coordinator decides.</p>
+
+  {% if d.review %}
+  <section>
+    <h3>Clinical review needed</h3>
+    <p>RCP decides these case by case. The tool never denies on them.</p>
+    {{ grades(d.review, "Rules that need a person's judgment") }}
+  </section>
+  {% endif %}
+
+  {% if d.deciding %}
+  <section>
+    <h3>Rules that decide it</h3>
+    {{ grades(d.deciding, "Failed requirements and exclusions that apply") }}
+  </section>
+  {% endif %}
+
+  {% if d.unknown %}
+  <section>
+    <h3>Can't tell from this packet</h3>
+    <p>Not in the packet means unknown, not normal. Ask the hospital.</p>
+    {{ grades(d.unknown, "Deciding rules the packet does not settle") }}
+  </section>
+  {% endif %}
+
+  {% if d.pending %}
+  <section>
+    <h3>Arrangements not confirmed</h3>
+    {{ grades(d.pending, "Allowed only once the arrangement is confirmed") }}
+  </section>
+  {% endif %}
+
+  {% if d.missing_docs %}
+  <section>
+    <h3>Missing documents</h3>
+    {{ grades(d.missing_docs, "RCP's referral checklist and required records") }}
+  </section>
+  {% endif %}
+
+  {% if v.contradictions %}
+  <section>
+    <h3>Where the chart disagrees with itself</h3>
+    <ul>
+    {% for c in v.contradictions %}
+      <li><strong>{{ c.topic }}</strong>
+        <ul><li>{{ cite(c.first) }}</li><li>{{ cite(c.second) }}</li></ul></li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if d.recommendation == "needs_info" and v.general_gaps %}
+  <section>
+    <h3>Not covered by the written rules</h3>
+    <ul>{% for note in v.general_gaps %}<li>{{ note }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <details>
+    <summary>Every other rule ({{ d.other|length }}): met, not applicable, or for information</summary>
+    {{ grades(d.other, "Rules that do not change the recommendation") }}
+  </details>
+  {% endif %}
+</section>

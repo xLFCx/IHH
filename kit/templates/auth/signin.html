@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ title }}{% endblock %}
+{% block main %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-top">
+      <img src="{{ url_for('static', filename='img/logo-light.svg') }}" alt="Referral Intake" width="153" height="26">
+      <p class="eyebrow">{{ title }}</p>
+      <h1>Editor sign-in</h1>
+      <p>Referrals, the board and the intake log are for signed-in staff. The guide and the prompt library are open to everyone.</p>
+    </div>
+    <div class="auth-body">
+      {% if not enabled %}
+      <p class="notice">Editing is turned off on this site. Everything is read-only.</p>
+      {% else %}
+      {% if gated %}<p class="notice" role="status">Sign in to see referrals. Referral pages hold patient information, so they are for signed-in staff only.</p>{% endif %}
+      {% if error %}<p class="box bad" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ url_for('auth.signin') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Account login, or your name
+          <input name="name" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </label>
+        <label>Passcode
+          <input name="passcode" type="password" autocomplete="current-password" required>
+        </label>
+        <button>Sign in</button>
+      </form>
+      <p class="muted">With a personal account, enter its login. With the shared team passcode, enter the name to show in referral history.</p>
+      {% endif %}
+    </div>
+  </div>
+  <p class="auth-foot">Demo site: made-up samples plus RCP's de-identified Impact Lab packets. Never enter identifiable patient information.</p>
+</div>
+{% endblock %}

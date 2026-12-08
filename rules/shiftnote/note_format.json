@@ -1,0 +1,12 @@
+{
+  "_note": "PLACEHOLDER FORMAT. The repo does not say which note format RCP uses. Ask the RCP staff in the room and replace these sections with theirs. The app reads this file at startup.",
+  "name": "Placeholder progress note (replace with RCP's format)",
+  "sections": [
+    {"name": "Observations", "hint": "Vital signs, blood sugars, wounds, what staff saw"},
+    {"name": "Self-care and medications", "hint": "What the client did for themselves, including taking their own medications"},
+    {"name": "Teaching", "hint": "What staff taught and whether the client showed it back"},
+    {"name": "Client report", "hint": "What the client said, in their words where the jottings quote them"},
+    {"name": "Coordination", "hint": "Calls, messages and appointments with clinics, home health or other services"},
+    {"name": "Follow-up", "hint": "Open items for the next shift, only if the jottings name them"}
+  ]
+}

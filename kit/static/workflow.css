@@ -1,0 +1,32 @@
+/* Workflow map (admin/workflow.html). Layout only; colours and type come from style.css. */
+.wf-scroll { margin-top: 8px; }
+.wf-grid { min-width: 1280px; table-layout: fixed; }
+.wf-grid th[scope="col"] { font-size: 13px; }
+/* style.css gives a table's first column 30%; this grid needs it narrow and the steps wide. */
+.tablewrap table.wf-grid tr > th:first-child { width: 128px; min-width: 0; }
+.wf-grid th[scope="row"] { background: var(--cream-soft); }
+.wf-grid td { padding: 8px; }
+.wf-step { color: var(--navy); font-weight: 700; }
+.wf-note { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.wf-node {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--good);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.wf-node:last-child { margin-bottom: 0; }
+.wf-node.wf-building { border-left-color: var(--warn); }
+.wf-node.wf-gap { border-left-color: var(--bad); border-style: dashed; border-left-style: solid; background: var(--bad-bg); }
+.wf-text { display: block; color: var(--muted); margin-top: 2px; }
+.wf-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.wf-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wf-filters { display: flex; gap: 8px; }
+.wf-filters [aria-pressed="true"] { border-color: var(--navy); color: var(--navy); }
+.wf-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.wf-side ol { margin: 8px 0 0; padding-left: 20px; }
+.wf-side li { margin: 4px 0; }
+.wf-grid.wf-gaps-only .wf-node:not(.wf-gap) { display: none; }

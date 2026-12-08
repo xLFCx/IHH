@@ -1,0 +1,42 @@
+# Places where RCP's written rules are unclear, from the table at the end of the
+# challenge's criteria/admission-criteria.md. The notes are that table's wording.
+# Which rule IDs each note belongs to is the kit's choice, not RCP's.
+gaps:
+  - rules: [OTH-2]
+    note: "The referral form says not eligible; the outline says case by case, with offenses involving violence likely denied. Flag for the coordinator; never auto-deny."
+  - rules: [MOB-3, MOB-4]
+    note: "The referral form asks for walking 100 ft with or without DME. The outline applies: a wheelchair-dependent patient who transfers and uses the chair independently is eligible."
+  - rules: [FORM-X4, FORM-X5]
+    note: "Tuberculosis and refusing detox are exclusions on the referral form only; the outline does not mention them. The form's exclusion applies."
+  - rules: [RSP-E5]
+    note: "\"O2 baseline of 94% or greater with physician explanation\": what this means in practice is not stated."
+  - rules: [DM-Q3]
+    note: "The A1C sentence is cut off in the source."
+  - rules: [MH-5]
+    note: "\"FSP\" is not spelled out in the source. Likely Full Service Partnership, a county mental-health program."
+  - rules: [DM-3]
+    note: "Read as 24 hours before admission to recuperative care. The source does not say whether the clock starts at the first dose or when doses stop changing."
+  - rules: [END-X3, DM-2]
+    note: "DKA is listed as ineligible. The source does not say whether DKA that has resolved still excludes."
+  - rules: [GI-X3, FORM-X4]
+    note: "C. diff is listed as ineligible. The source does not say whether that ends when isolation is lifted or when treatment finishes."
+  - rules: [CARD-2, CIR-E7]
+    note: "The cardiac rules ask for at least two negative troponins. A patient admitted for a heart attack will not have them, yet history of heart attack is on the eligible list."
+  - rules: [INF-2]
+    note: "A swab that is negative when the referral is sent can be more than 24 hours old by arrival."
+  - rules: [INT-X2]
+    note: "\"Complicated large abscess\" is not defined."
+  - rules: [INT-E2]
+    note: "The hard-to-reach list reads \"coccyx, , back of thighs, back, perineum\": an item seems to be missing, and the sacrum is not named."
+  - rules: [OTH-3, EOL-1, ID-3, INT-E2, INT-E3, INT-E7, CIR-E5]
+    note: "The home health threshold changes from rule to rule: established, ordered, coordinated, coordinated and scheduled."
+  - rules: []
+    note: "The outcomes are approve or deny. There is no stated \"re-refer when ready\" for a patient who will qualify in a day or two."
+  # Not from RCP's table: found on 2026-10-17 by scoring the kit against RCP's real
+  # decisions. In each case the written rule reads as a deny and RCP approved.
+  - rules: [CARD-5, CIR-E7]
+    note: "A low ejection fraction after a heart attack reads as ineligible, but the rule also accepts an EF that is the patient's established baseline. When the packet suggests a long-standing low EF, that is the coordinator's call."
+  - rules: [RSP-X5]
+    note: "The rule excludes respiratory conditions requiring BiPAP. It does not say whether BiPAP used only at night or for naps, for sleep apnea, counts."
+  - rules: [MOB-3]
+    note: "Modified independence is the bar. The rule does not say whether a patient who walks the distance but needs supervision for a reason other than mobility (for example low vision) meets it."

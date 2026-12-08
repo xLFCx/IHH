@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Shift note · {{ title }}{% endblock %}
+{% block main %}
+<section class="shiftnote-intro">
+  <h1>Shift note drafter</h1>
+  <p>Type your jottings the way you write them on paper. You get a draft note in the note format, with every sentence linked to the jotting it came from. You check it, fix it and sign it. It does the typing; you stay the author.</p>
+  <ul class="plain">
+    <li><strong>Invented clients only.</strong> Never type a real client's information here.</li>
+    <li><strong>Your words are never saved.</strong> The jottings and the note disappear when you leave the page. Finishing a note keeps only a count (how many sentences you kept, removed and edited).</li>
+    {% if live %}
+    <li><strong>Live mode is on.</strong> When you press Draft, your jottings are sent to Claude (Anthropic's API) to write the draft.</li>
+    {% else %}
+    <li><strong>Sample mode.</strong> AI drafting is off, so drafts come from pre-written samples for the sample jottings. Nothing is sent anywhere.</li>
+    {% endif %}
+  </ul>
+</section>
+
+{% if errors %}
+<div class="box bad" role="alert">
+  {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<section class="shiftnote-safety" aria-labelledby="shiftnote-safety-heading">
+  <h2 id="shiftnote-safety-heading">How it keeps you safe</h2>
+  <dl>
+    <dt>It stops real client details before they go anywhere</dt>
+    <dd>Before drafting, this page checks your jottings for things that identify a real person: Social Security numbers, phone numbers, email addresses, birth dates, record numbers and street addresses. If it finds one, it sends nothing and tells you what to remove. A possible name makes it ask you first. These checks run on this site, not in the AI.</dd>
+    <dt>Every sentence shows where it came from</dt>
+    <dd>Each sentence in the draft comes with the words from your jottings it is based on. The page checks that those words really are in your jottings, and that every number in the sentence (a blood sugar, a blood pressure, a time) is in them too. A sentence that fails is marked <span class="badge badge--not-met">Check this</span>, and you cannot finish the note until you fix it, remove it, or confirm it yourself.</dd>
+    <dt>Nothing is left out quietly</dt>
+    <dd>Jottings that did not make it into the draft are listed so you can add them, and anything the draft was unsure about comes back as a question for you, not a guess.</dd>
+    <dt>Your words are never saved</dt>
+    <dd>Your jottings and the note are not stored on this site. They are gone when you leave the page. Copy the note into the record yourself. Finishing a note records a count, not the note.</dd>
+    <dt>You stay the author</dt>
+    <dd>The draft only writes up what you already wrote down. It makes no clinical decisions, and nothing goes into the record unless you copy it there and sign it.</dd>
+  </dl>
+  <p class="muted">This is a hackathon prototype for invented clients. Using it with real clients would need RCP's approval and an agreement with the AI provider first.</p>
+</section>
+
+<form method="post" action="{{ url_for('shiftnote.draft') }}" data-wait="shiftnote-wait" class="shiftnote-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Client (invented)</legend>
+    {% for c in clients %}
+    <label class="shiftnote-client">
+      <input type="radio" name="client" value="{{ c.id }}" {% if c.id == client_id %}checked{% endif %} required>
+      <strong>{{ c.label }}</strong> <span class="muted">{{ c.summary }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+
+  <p><label for="jottings"><strong>Your jottings</strong></label></p>
+  <textarea id="jottings" name="jottings" rows="10" maxlength="{{ max_jottings }}" required>{{ jottings }}</textarea>
+
+  {% if warnings %}
+  <div class="box warn" role="alert">
+    <p>These might be real people's names: {% for w in warnings %}<q>{{ w.match }}</q>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    <label><input type="checkbox" name="names_ok" value="1"> These are not real people (for example, a place or an invented name).</label>
+  </div>
+  {% endif %}
+
+  <p><label><input type="checkbox" name="invented" value="1" required> This client is invented, not a real person.</label></p>
+  <p><button>Draft the note</button></p>
+  <p id="shiftnote-wait" class="muted" hidden>Drafting. This can take up to a minute.</p>
+</form>
+
+<section class="shiftnote-try">
+  <h2>Try it in two minutes</h2>
+  <ul class="plain">
+    {% for c in clients %}
+    <li><a href="{{ url_for('shiftnote.form', client=c.id, sample=1) }}">Fill in sample jottings for {{ c.label }}</a></li>
+    {% endfor %}
+  </ul>
+  <h3>See the checks catch a bad draft</h3>
+  <p>These drafts have mistakes planted on purpose: a number that was never written down, a quote that is not in the jottings, staff "giving" a medication, a jotting left out.</p>
+  <form method="post" action="{{ url_for('shiftnote.mistakes') }}" class="shiftnote-mistakes">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for c in clients %}
+    <button class="quiet" name="client" value="{{ c.id }}">Bad draft for {{ c.label }}</button>
+    {% endfor %}
+  </form>
+</section>
+
+<section class="shiftnote-plans">
+  <h2>Care plan goals</h2>
+  {% for c in clients %}
+  <details>
+    <summary>{{ c.label }}</summary>
+    <ul class="plain">{% for g in c.goals %}<li>{{ g.id }}: {{ g.text }}</li>{% endfor %}</ul>
+  </details>
+  {% endfor %}
+  <p class="notice">Note format: <strong>{{ fmt.name }}</strong>. The sections ({% for s in fmt.sections %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %}) are a placeholder until RCP's own format is filled in.</p>
+</section>
+{% endblock %}

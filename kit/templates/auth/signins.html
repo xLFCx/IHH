@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Sign-ins · {{ title }}{% endblock %}
+{% block main %}
+<a class="back" href="{{ url_for('admin.index') }}">&larr; Admin</a>
+<div class="page-head">
+  <h1>Accounts and sign-ins</h1>
+  <p>Who can sign in, and the latest sign-in attempts. Passcodes are never stored or shown here.</p>
+</div>
+
+<h2>Accounts</h2>
+{% if people %}
+<div class="tablewrap"><table>
+  <thead><tr><th>Login</th><th>Name</th><th>Role</th></tr></thead>
+  <tbody>
+  {% for a in people %}
+  <tr><td><code>{{ a.login }}</code></td><td>{{ a.name }}</td><td><span class="badge stage">{{ roles[a.role] }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="notice">No personal accounts are set up. Only the shared team passcode works.</p>
+{% endif %}
+<p class="muted">Coordinators and LVNs can edit referrals. Only admins open the admin pages. The shared team passcode signs in as an admin.</p>
+
+<h2>Recent sign-ins</h2>
+{% if events %}
+<div class="tablewrap"><table>
+  <thead><tr><th>When (Pacific)</th><th>Login</th><th>Result</th><th>Network</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.at|pacific }}</td>
+    <td>{{ e.login }}</td>
+    <td>{% if e.ok %}<span class="badge good">Signed in</span>{% else %}<span class="badge bad">Refused</span>{% endif %}</td>
+    <td><code>{{ e.network }}</code></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="notice">No sign-ins recorded yet.</p>
+{% endif %}
+{% endblock %}

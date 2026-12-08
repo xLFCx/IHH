@@ -1,0 +1,596 @@
+{
+ "title": "How a referral moves",
+ "updated": "2026-10-17",
+ "phases": [
+  {
+   "id": "arrive",
+   "name": "Packet arrives"
+  },
+  {
+   "id": "gate",
+   "name": "Sender check"
+  },
+  {
+   "id": "read",
+   "name": "Read packet"
+  },
+  {
+   "id": "grade",
+   "name": "Grade criteria"
+  },
+  {
+   "id": "route",
+   "name": "First placement"
+  },
+  {
+   "id": "work",
+   "name": "Coordinator work"
+  },
+  {
+   "id": "close",
+   "name": "Decision and close"
+  }
+ ],
+ "actors": [
+  {
+   "id": "hospital",
+   "name": "Hospital",
+   "note": "referring sender"
+  },
+  {
+   "id": "mail",
+   "name": "Mail intake",
+   "note": "checks the inbox every minute"
+  },
+  {
+   "id": "admin",
+   "name": "Admin",
+   "note": "sender approval"
+  },
+  {
+   "id": "system",
+   "name": "System",
+   "note": "reads and grades"
+  },
+  {
+   "id": "coord",
+   "name": "Coordinator",
+   "note": "any signed-in role"
+  },
+  {
+   "id": "clinical",
+   "name": "Clinical review",
+   "note": "RCP nurse or lead"
+  }
+ ],
+ "nodes": [
+  {
+   "actor": "hospital",
+   "phase": "arrive",
+   "state": "live",
+   "title": "Emails a PDF to the intake address",
+   "text": "An attachment, a PDF body or a forwarded PDF all count."
+  },
+  {
+   "actor": "hospital",
+   "phase": "work",
+   "state": "live",
+   "gap": "G2",
+   "title": "Sends the missing documents",
+   "text": "A follow-up PDF now joins the referral that asked for it, and the referral is re-graded."
+  },
+  {
+   "actor": "hospital",
+   "phase": "close",
+   "state": "gap",
+   "gap": "G3",
+   "title": "Hears the outcome",
+   "text": "Nothing is sent back to the hospital. By design during the event."
+  },
+  {
+   "actor": "mail",
+   "phase": "arrive",
+   "state": "live",
+   "title": "Checks the inbox",
+   "text": "Every minute. A busy marker keeps a long read from looking like a stopped poller."
+  },
+  {
+   "actor": "mail",
+   "phase": "gate",
+   "state": "live",
+   "title": "Checks the sender's signature",
+   "text": "The sender's own domain must sign the message (DKIM)."
+  },
+  {
+   "actor": "mail",
+   "phase": "gate",
+   "state": "live",
+   "title": "No PDF: rejected",
+   "text": "Filed and logged. No decision is asked."
+  },
+  {
+   "actor": "mail",
+   "phase": "gate",
+   "state": "live",
+   "title": "Unknown or unverified sender: held",
+   "text": "Waits for an admin decision."
+  },
+  {
+   "actor": "admin",
+   "phase": "gate",
+   "state": "live",
+   "title": "Approve or decline an address or domain",
+   "text": "An address decision wins over its domain. Public mail providers can only be approved one address at a time.",
+   "gap": "G5"
+  },
+  {
+   "actor": "admin",
+   "phase": "gate",
+   "state": "live",
+   "title": "Accept once or reject",
+   "text": "For an unverified message. Covers that one message only."
+  },
+  {
+   "actor": "admin",
+   "phase": "gate",
+   "state": "live",
+   "gap": "G6",
+   "title": "Held mail is seen in time",
+   "text": "Held mail shows how long it has waited and is flagged and alerted after 2 h."
+  },
+  {
+   "actor": "admin",
+   "phase": "work",
+   "state": "live",
+   "title": "Staff notifications",
+   "text": "One alert per event per channel. Referral number and link only, no patient details.",
+   "gap": "G13"
+  },
+  {
+   "actor": "admin",
+   "phase": "close",
+   "state": "live",
+   "title": "System status and audit",
+   "text": "Health checks, intake counts by Pacific day, stall times, and who decided what."
+  },
+  {
+   "actor": "system",
+   "phase": "read",
+   "state": "live",
+   "title": "Adds a text layer to scanned pages",
+   "text": "Local OCR. It only ever adds text."
+  },
+  {
+   "actor": "system",
+   "phase": "read",
+   "state": "live",
+   "title": "Extracts the fields",
+   "text": "Each field carries the page and a short quote. Up to 3 AI requests per packet.",
+   "gap": "G12"
+  },
+  {
+   "actor": "system",
+   "phase": "read",
+   "state": "live",
+   "title": "Checks every quote on its page",
+   "text": "Found, not found, or scanned page."
+  },
+  {
+   "actor": "system",
+   "phase": "read",
+   "state": "live",
+   "gap": "G1",
+   "title": "A failed read waits for Retry",
+   "text": "Mail intake now retries temporary failures on its own, within limits; a packet that keeps failing waits for a person."
+  },
+  {
+   "actor": "system",
+   "phase": "grade",
+   "state": "live",
+   "title": "Grades each RCP rule ID",
+   "text": "Pass, fail, unknown or not applicable, each with a page and quote."
+  },
+  {
+   "actor": "system",
+   "phase": "grade",
+   "state": "live",
+   "title": "Checks each failing grade's reason",
+   "text": "A reason that names terms not found in the packet gets a badge for a person to check.",
+   "gap": "G15"
+  },
+  {
+   "actor": "system",
+   "phase": "grade",
+   "state": "live",
+   "title": "Recommends approve, deny or needs info",
+   "text": "Plain code decides from the grades. Rules marked for human review always go to a person. \"If needed\" documents no longer block a clean packet.",
+   "gap": "G16"
+  },
+  {
+   "actor": "system",
+   "phase": "grade",
+   "state": "live",
+   "title": "Matches community resources",
+   "text": "By need tag and county, from sourced entries."
+  },
+  {
+   "actor": "system",
+   "phase": "route",
+   "state": "live",
+   "title": "Missing items: Needs info",
+   "text": "The missing items are listed on the referral."
+  },
+  {
+   "actor": "system",
+   "phase": "route",
+   "state": "live",
+   "title": "Nothing missing: Extracted",
+   "text": "The recommendation is shown. The system never accepts or declines."
+  },
+  {
+   "actor": "coord",
+   "phase": "arrive",
+   "state": "live",
+   "title": "Uploads a PDF by hand",
+   "text": "The read is queued for mail intake, so the page does not wait. The same file twice opens the existing referral.",
+   "gap": "G11"
+  },
+  {
+   "actor": "coord",
+   "phase": "read",
+   "state": "live",
+   "title": "Opens the referral",
+   "text": "Each fact with its page and quote."
+  },
+  {
+   "actor": "coord",
+   "phase": "read",
+   "state": "live",
+   "title": "Retries a failed read",
+   "text": "Queues the read again, so the page does not wait; a failed read is also retried on its own within limits.",
+   "gap": "G11"
+  },
+  {
+   "actor": "coord",
+   "phase": "work",
+   "state": "live",
+   "title": "Sets need tags and asks questions",
+   "text": "Every tag change is kept with who and when."
+  },
+  {
+   "actor": "coord",
+   "phase": "work",
+   "state": "live",
+   "gap": "G3",
+   "title": "Asks the hospital for missing items",
+   "text": "A copy-ready request for missing items and a hospital contact log, with an alert after 24 h without contact. Nothing is sent automatically."
+  },
+  {
+   "actor": "coord",
+   "phase": "work",
+   "state": "live",
+   "title": "Watches the board",
+   "text": "Counts per stage and referrals past their stall time, counted in business hours (Mon to Fri, 8 to 5 Pacific).",
+   "gap": "G7"
+  },
+  {
+   "actor": "coord",
+   "phase": "route",
+   "state": "live",
+   "title": "Moves it to clinical review",
+   "text": "From Extracted or Needs info."
+  },
+  {
+   "actor": "coord",
+   "phase": "close",
+   "state": "live",
+   "title": "Marks it placed",
+   "text": "Final. A placement can record the program or bed and the move-in date.",
+   "gap": "G9"
+  },
+  {
+   "actor": "clinical",
+   "phase": "work",
+   "state": "live",
+   "gap": "G4",
+   "title": "Clinical sign-off",
+   "text": "Accepting needs the reviewing clinician's name and a clinically-reviewed tick."
+  },
+  {
+   "actor": "clinical",
+   "phase": "close",
+   "state": "live",
+   "title": "Accepts or declines",
+   "text": "Accept needs clinical sign-off; a decline needs a reason. Either can also end as withdrawn.",
+   "gap": "G9"
+  },
+  {
+   "actor": "coord",
+   "phase": "close",
+   "state": "live",
+   "gap": "G17",
+   "title": "Records a withdrawal",
+   "text": "A final withdrawn stage from any open stage, with a coded reason, who withdrew and the stage it left."
+  },
+  {
+   "actor": "system",
+   "phase": "route",
+   "state": "live",
+   "gap": "G18",
+   "title": "Puts the soonest discharge first",
+   "text": "The board and attention strip put the soonest discharge first, with an at-risk alert within 24 h."
+  },
+  {
+   "actor": "coord",
+   "phase": "close",
+   "state": "live",
+   "gap": "G23",
+   "title": "Tracks the move-in",
+   "text": "A move-in checklist between Accepted and Placed; each open item is an alert."
+  },
+  {
+   "actor": "coord",
+   "phase": "work",
+   "state": "live",
+   "gap": "G21",
+   "title": "Checks patient agreement",
+   "text": "A tick that the patient agreed and heard the house rules; RCP supplies the rules sheet."
+  }
+ ],
+ "side": [
+  {
+   "title": "Shift note drafter",
+   "who": "LVNs and medical assistants",
+   "steps": [
+    [
+     "Pick an invented client and type end-of-shift jottings",
+     "live"
+    ],
+    [
+     "A privacy check runs before anything is drafted",
+     "live"
+    ],
+    [
+     "Each drafted sentence carries the jotting it came from",
+     "live"
+    ],
+    [
+     "A practice draft with planted mistakes",
+     "live"
+    ],
+    [
+     "Copy the finished note; nothing but usage counts is kept",
+     "live"
+    ]
+   ]
+  },
+  {
+   "title": "Staff AI guide and prompts",
+   "who": "all staff",
+   "steps": [
+    [
+     "Read the guide: never paste patient identifiers into an AI tool",
+     "live"
+    ],
+    [
+     "Pick a prompt from the library",
+     "live"
+    ],
+    [
+     "Fill it from one referral; identifiers are refused",
+     "live"
+    ],
+    [
+     "Copy it into your own AI tool",
+     "live"
+    ]
+   ]
+  },
+  {
+   "title": "Sign-in",
+   "who": "everyone",
+   "steps": [
+    [
+     "Named accounts: coordinator, LVN or admin",
+     "live"
+    ],
+    [
+     "The shared passcode signs in as coordinator",
+     "live"
+    ],
+    [
+     "All referral data sits behind sign-in",
+     "live"
+    ]
+   ]
+  },
+  {
+   "title": "Shipping a change",
+   "who": "build team",
+   "steps": [
+    [
+     "Tests and format checks pass before a deploy",
+     "live"
+    ],
+    [
+     "The web app, mail intake and notifier restart together",
+     "live"
+    ],
+    [
+     "A release waits while mail intake is busy reading",
+     "live"
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G17",
+   "severity": "high",
+   "state": "fixed",
+   "title": "No withdrawn stage: withdrawals are invisible",
+   "text": "Over half of referrals withdraw, but there is no withdrawn stage, so a withdrawal is filed as declined or left open. A withdrawal safeguard."
+  },
+  {
+   "id": "G18",
+   "severity": "high",
+   "state": "fixed",
+   "title": "The discharge date is read but never used",
+   "text": "The board sorts by waiting time, not by how soon the patient leaves the hospital. A withdrawal safeguard."
+  },
+  {
+   "id": "G19",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "Missing information is chased slowly",
+   "text": "Requests to the hospital happen by phone and are not logged; Needs info can outlast the hospital stay. A withdrawal safeguard."
+  },
+  {
+   "id": "G20",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "No conditional accept",
+   "text": "Needs info with only documents or arrangements open now shows conditional accept possible, pending those items."
+  },
+  {
+   "id": "G21",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "Patient agreement is not checked early",
+   "text": "A patient who will not accept the house rules often says so only at the door. A withdrawal safeguard."
+  },
+  {
+   "id": "G22",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "No named contact or last-contact time",
+   "text": "A referral can go quiet when the hospital case manager changes shift. A withdrawal safeguard."
+  },
+  {
+   "id": "G23",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "Nothing tracks the move-in",
+   "text": "Authorization, transport, medications and arrival time between Accepted and Placed are tracked outside the app. A withdrawal safeguard."
+  },
+  {
+   "id": "G24",
+   "severity": "high",
+   "state": "backlog",
+   "title": "Large packets can exceed what one live read handles",
+   "text": "Packets past about 55 pages approach the limit of a single live read, so a long faxed referral could fail to read. Fix after the event: read in chunks."
+  },
+  {
+   "id": "G2",
+   "severity": "high",
+   "state": "fixed",
+   "title": "Follow-up documents open a new referral",
+   "text": "The hospital's missing pages arrive as a new PDF and become a second referral. The first stays in Needs info without them."
+  },
+  {
+   "id": "G11",
+   "severity": "high",
+   "state": "fixed",
+   "title": "A live read can outlast the web page",
+   "text": "Upload and Retry now queue the read for mail intake, so the page no longer waits and cannot time out mid-read."
+  },
+  {
+   "id": "G1",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "A failed read waits for someone to press Retry",
+   "text": "A read that fails partway leaves the referral in Received with an error. Nothing retries it, and packets are read one at a time."
+  },
+  {
+   "id": "G4",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "Accept and decline are not tied to a clinical role",
+   "text": "Every role can make every stage move, including referrals flagged for clinical review."
+  },
+  {
+   "id": "G5",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "The shared passcode signs in as admin",
+   "text": "Anyone with it can approve or decline senders, and the audit shows a typed name."
+  },
+  {
+   "id": "G6",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "Held mail waits for an admin who is looking",
+   "text": "Held mail shows how long it has waited, is flagged and alerted after 2 h, and a coordinator can now approve a sender address as a backup."
+  },
+  {
+   "id": "G12",
+   "severity": "medium",
+   "state": "fixed",
+   "title": "The daily AI limit covers fewer packets than expected",
+   "text": "The attention strip shows about how many packets are left today, at 3 AI requests per packet."
+  },
+  {
+   "id": "G3",
+   "severity": "low",
+   "state": "after the event",
+   "title": "The hospital never hears back",
+   "text": "No confirmation, request for missing items or decision is sent, and contact is not logged."
+  },
+  {
+   "id": "G7",
+   "severity": "low",
+   "state": "fixed",
+   "title": "Stall times are placeholders",
+   "text": "The business-hours clock is on (Mon to Fri, 8 to 5 Pacific) and admins can set each stage's limit; until RCP sets them, the placeholder times apply."
+  },
+  {
+   "id": "G8",
+   "severity": "low",
+   "state": "fixed",
+   "title": "Deploys restart mail intake mid-read",
+   "text": "A deploy during a reading pass wastes the AI requests already spent on the current packet."
+  },
+  {
+   "id": "G9",
+   "severity": "low",
+   "state": "fixed",
+   "title": "Nothing is recorded after placed or declined",
+   "text": "No coded decline reason and no placement record, so the board cannot show why referrals fail."
+  },
+  {
+   "id": "G10",
+   "severity": "low",
+   "state": "fixed",
+   "title": "The shift note ends at the clipboard",
+   "text": "Nothing is kept, so there is no record that the review passed."
+  },
+  {
+   "id": "G15",
+   "severity": "low",
+   "state": "fixed",
+   "title": "An unsupported reason does not change the recommendation",
+   "text": "A deny whose every deciding reason is flagged now becomes clinical review instead. Checked on the 11-packet evaluation: 0 new false approvals."
+  },
+  {
+   "id": "G16",
+   "severity": "low",
+   "state": "fixed",
+   "title": "\"If needed\" documents block a clean packet",
+   "text": "DOC-5 and DOC-9 no longer block a packet unless a related rule (such as an infection rule) calls for them."
+  },
+  {
+   "id": "G13",
+   "severity": "low",
+   "state": "fixed",
+   "title": "Staff notifications go-live",
+   "text": "Push and email alerts are live. Text messages are off; Teams waits for a link."
+  },
+  {
+   "id": "G14",
+   "severity": "low",
+   "state": "fixed",
+   "title": "Public mail domains could be approved whole",
+   "text": "The server now refuses it; public providers are approved one address at a time."
+  }
+ ]
+}

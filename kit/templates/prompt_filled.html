@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<p><a href="{{ url_for('referral', rid=rid) }}">Back to the referral</a></p>
+<h1>{{ entry.title }}</h1>
+<p class="notice">Filled from this referral's extracted facts. The patient's name, date of birth and contact are left out on purpose. Read it before you copy it, and paste it only into the AI tool your organisation has approved.</p>
+<label for="filled">The filled prompt, ready to copy</label>
+<textarea id="filled" class="filled" readonly>{{ text }}</textarea>
+<p><button type="button" data-copy="filled">Copy</button></p>
+<p><strong>What to check afterwards</strong></p>
+<ul class="plain">{% for item in entry.verify %}<li>{{ item }}</li>{% endfor %}</ul>
+<p><strong>Never include</strong></p>
+<ul class="plain">{% for item in entry.never %}<li>{{ item }}</li>{% endfor %}</ul>
+{% endblock %}

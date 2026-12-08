@@ -1,0 +1,22 @@
+# PLACEHOLDER - hours a referral may sit in a stage before it counts as stalled.
+thresholds_hours:
+  received: 4
+  extracted: 24
+  needs_info: 48
+  clinical_review: 24
+  accepted: 72
+
+# Which hours count toward those numbers. (business since 10/17 13:45, op via root-e4, G7)
+#   wall      every hour, including nights and weekends (the code default)
+#   business  only the business_hours below, so Friday-evening mail is not
+#             "stalled" by Saturday morning. Follows daylight saving.
+clock: business
+business_hours:
+  days: [mon, tue, wed, thu, fri]
+  start: "08:00"
+  end: "17:00"
+  timezone: America/Los_Angeles
+
+# PLACEHOLDER - hours held mail may wait for a sender decision before it is overdue
+# (G6). Counted on the wall clock: the sender waits nights and weekends too.
+held_mail_hours: 2

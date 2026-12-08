@@ -1,0 +1,13 @@
+{# Needs-attention list. Context comes from kit.status.inject: empty for anyone not signed in. #}
+{% if attention %}
+<section class="attention" aria-labelledby="attention-heading">
+  <h2 id="attention-heading">Needs attention</h2>
+  <ul>
+    {% for item in attention %}
+    <li class="attention-item attention-item--{{ item.level }}" data-key="{{ item.key }}">
+      {% if item.endpoint %}<a href="{{ url_for(item.endpoint, **dict(item.args)) }}{% if item.anchor %}#{{ item.anchor }}{% endif %}">{{ item.text }}</a>{% else %}<span>{{ item.text }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

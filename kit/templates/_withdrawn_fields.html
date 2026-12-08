@@ -1,0 +1,18 @@
+{# G17: shown inside the "Move this referral" form. Checked by kit/outcomes.py. #}
+{% if "withdrawn" in v.next_stages %}
+<fieldset class="outcome-withdraw">
+  <legend>If withdrawing: why, and who withdrew it? (required)</legend>
+  <label>Reason
+    <select name="withdraw_reason">
+      <option value="">Choose a reason</option>
+      {% for code, text in withdraw_reasons() %}<option value="{{ code }}">{{ text }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>If Other, the reason<input name="withdraw_other" maxlength="300"></label>
+  <p class="withdrawn-by">Withdrawn by
+    {% for code, text in withdrawn_by_choices() %}
+    <label><input type="radio" name="withdrawn_by" value="{{ code }}"> {{ text }}</label>
+    {% endfor %}
+  </p>
+</fieldset>
+{% endif %}

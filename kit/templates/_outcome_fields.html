@@ -1,0 +1,25 @@
+{# G9: shown inside the "Move this referral" form. Checked by kit/outcomes.py. #}
+{% if "declined" in v.next_stages or "placed" in v.next_stages %}
+<div class="outcome-fields">
+  {% if "declined" in v.next_stages %}
+  <fieldset class="outcome-decline">
+    <legend>If declining: why? (required)</legend>
+    {% if v.decision and v.decision.deciding %}
+    {% for g in v.decision.deciding %}
+    <label><input type="checkbox" name="reason_rule" value="{{ g.rule.id }}" checked> {{ g.rule.id }}: {{ g.rule.text }}</label>
+    {% endfor %}
+    {% else %}
+    <p class="muted">The grading names no deciding rule for this referral. Write the reason below.</p>
+    {% endif %}
+    <label>Other reason<input name="reason_other" maxlength="300"></label>
+  </fieldset>
+  {% endif %}
+  {% if "placed" in v.next_stages %}
+  <fieldset class="outcome-place">
+    <legend>If placing (optional)</legend>
+    <label>Program or bed<input name="program" maxlength="300"></label>
+    <label>Move-in date<input type="date" name="move_in"></label>
+  </fieldset>
+  {% endif %}
+</div>
+{% endif %}

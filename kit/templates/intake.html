@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Intake log</h1>
+{% if email_enabled %}
+<p class="notice">Email is accepted from domains approved on the <a href="{{ url_for('admin.mail') }}">Mail approvals</a> page, when the sender's domain signed the message (DKIM). Everything else waits there for a decision.</p>
+{% else %}
+<p class="notice">Email intake is off. Set INTAKE_IMAP_HOST in intake.env to turn it on.</p>
+{% endif %}
+{% if not rows %}<p>Nothing received yet.</p>{% endif %}
+{% for r in rows %}
+<div class="card">
+  <div class="row"><strong>{{ r.subject or "(no subject)" }}</strong>
+    <span class="badge {{ 'good' if r.outcome == 'accepted' else 'bad' }}">{{ r.outcome|label }}</span></div>
+  <div class="muted">{{ r.received_at|pacific }} · {{ r.source }}{% if r.sender %} · {{ r.sender }}{% endif %}</div>
+  {% if r.reason %}<p>{{ r.reason }}</p>{% endif %}
+  {% if r.referral_ids %}<p>{% for rid in r.referral_ids.split(",") %}<a href="{{ url_for('referral', rid=rid|int) }}">Referral #{{ rid }}</a> {% endfor %}</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

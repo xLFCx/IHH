@@ -1,0 +1,157 @@
+{
+  "generated": "2026-10-17",
+  "disclaimer": "Entries added for the RCP kit on 2026-10-17, in the same format as oc-resources.seed.json. Every source_quote was matched word for word against the visible text of its source_url on 2026-10-17. No street address is given for any survivor-serving program. Re-verify with the organization before giving an entry to anyone.",
+  "resources": [
+    {
+      "id": "national-domestic-violence-hotline",
+      "name": "National Domestic Violence Hotline",
+      "organization": "The National Domestic Violence Hotline",
+      "category": "domestic-violence",
+      "tags": [
+        "hotline",
+        "24-7",
+        "text-line",
+        "chat",
+        "national"
+      ],
+      "description": "National hotline for people affected by domestic violence, by phone, text or chat.",
+      "services": [
+        "Phone hotline",
+        "Text line (text START to 88788)",
+        "Live chat on the website"
+      ],
+      "eligibility": null,
+      "population": [
+        "anyone"
+      ],
+      "how_to_access": "mixed",
+      "referral_required": null,
+      "phone": "800.799.SAFE (7233)",
+      "address": null,
+      "city": null,
+      "hours": "24/7",
+      "languages": null,
+      "cost": "Free",
+      "website": "https://www.thehotline.org/",
+      "source_url": "https://www.thehotline.org/",
+      "source_quote": "Free. Confidential. 24/7.",
+      "verified_date": "2026-10-17",
+      "confidence": "high",
+      "notes": "The page says: \"Text “START” to 88788\" and \"If you’re concerned your internet usage might be monitored, call us at 800.799.SAFE (7233).\" It also says wait times may be longer due to high demand. A Spanish site is linked (espanol.thehotline.org); other languages are not stated. National, not an Orange County program."
+    },
+    {
+      "id": "lauras-house-crisis-hotline",
+      "name": "Laura's House 24/7 Crisis Hotline",
+      "organization": "Laura's House",
+      "category": "domestic-violence",
+      "tags": [
+        "hotline",
+        "24-7",
+        "orange-county",
+        "shelter-intake"
+      ],
+      "description": "Orange County domestic violence agency; its hotline is the way to ask about its emergency shelter, therapy and legal advocacy.",
+      "services": [
+        "24/7 crisis hotline",
+        "Ask about emergency shelter availability"
+      ],
+      "eligibility": null,
+      "population": [
+        "anyone"
+      ],
+      "how_to_access": "phone",
+      "referral_required": null,
+      "phone": "866-498-1511",
+      "address": null,
+      "city": null,
+      "hours": "24/7",
+      "languages": null,
+      "cost": null,
+      "website": "https://laurashouse.org/",
+      "source_url": "https://laurashouse.org/",
+      "source_quote": "24/7 Crisis Hotline 866-498-1511",
+      "verified_date": "2026-10-17",
+      "confidence": "high",
+      "notes": "Street address deliberately omitted (survivor-serving). The page says: \"Calling 211 and asking for a transfer to Laura’s House Hotline, will allow you to call without your number being tracked by an abuser.\" Useful when a client may be on a shared or watched phone. Eligibility and languages are not stated on the page fetched."
+    },
+    {
+      "id": "samhsa-national-helpline",
+      "name": "SAMHSA National Helpline (substance use treatment referral)",
+      "organization": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+      "category": "substance-use-treatment",
+      "tags": [
+        "substance-use",
+        "helpline",
+        "24-7",
+        "national",
+        "spanish"
+      ],
+      "description": "Federal treatment referral and information line for people facing mental and/or substance use disorders.",
+      "services": [
+        "Treatment referral by phone",
+        "Information service in English and Spanish"
+      ],
+      "eligibility": null,
+      "population": [
+        "anyone"
+      ],
+      "how_to_access": "phone",
+      "referral_required": false,
+      "phone": "1-800-662-HELP (4357)",
+      "address": null,
+      "city": null,
+      "hours": "24/7, 365-day-a-year",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "cost": "Free",
+      "website": "https://www.samhsa.gov/find-help/helplines/national-helpline",
+      "source_url": "https://www.samhsa.gov/find-help/helplines/national-helpline",
+      "source_quote": "SAMHSA’s National Helpline is a free, confidential, 24/7, 365-day-a-year treatment referral and information service (in English and Spanish ) for individuals and families facing mental and/or substance use disorders.",
+      "verified_date": "2026-10-17",
+      "confidence": "high",
+      "notes": "National, not an Orange County program; it refers callers to local treatment. The page says: \"If you have no insurance or are underinsured, we will refer you to your state office, which is responsible for state-funded treatment programs.\" and \"We will not ask you for any personal information.\" It does not provide counseling."
+    },
+    {
+      "id": "covered-california",
+      "name": "Covered California (health coverage help, including Medi-Cal)",
+      "organization": "Covered California",
+      "category": "health-coverage",
+      "tags": [
+        "health-coverage",
+        "medi-cal",
+        "multilingual",
+        "spanish"
+      ],
+      "description": "State health insurance marketplace; its help line and certified enrollers help people apply for coverage.",
+      "services": [
+        "Phone help",
+        "Free callback from a certified enroller",
+        "Live chat"
+      ],
+      "eligibility": null,
+      "population": [
+        "anyone"
+      ],
+      "how_to_access": "mixed",
+      "referral_required": false,
+      "phone": "(800) 300-1506 (English); (800) 300-0213 (Spanish)",
+      "address": null,
+      "city": null,
+      "hours": null,
+      "languages": [
+        "English",
+        "Spanish",
+        "many more"
+      ],
+      "cost": "Free",
+      "website": "https://www.coveredca.com/get-help",
+      "source_url": "https://www.coveredca.com/get-help",
+      "source_quote": "Call (800) 300-1506 to speak with a Covered California representative, available in multiple languages.",
+      "verified_date": "2026-10-17",
+      "confidence": "high",
+      "notes": "The page also says: \"Get a free callback from a certified enroller within 15 minutes.\" and \"Apply for Medi-Cal and other benefits with help from your local county office.\" Spanish line per the page's language table: (800) 300-0213. Hours are not stated on the page fetched. Statewide, not an Orange County program."
+    }
+  ]
+}

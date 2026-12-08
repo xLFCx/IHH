@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Staff notifications: a guide for the RCP team</h1>
+<p class="muted">Last updated 17 Oct 2026. Admins change the settings on <a href="{{ url_for('notify_admin.page') }}">Staff notifications</a> (admins only).</p>
+
+<h2>In short</h2>
+<p>Recuperative Care Intake tells staff when referral work arrives or needs them, so nobody has to watch a screen. Push notifications and email are live today. Team chat (Microsoft Teams, Slack) and text messages are built and ready to connect.</p>
+<p>Alerts come from what the system already records: a referral arriving, a packet being read and graded, information going missing, a referral waiting for approval. Each alert says what happened, which referral, and when, with a link to the page. No patient details are ever included.</p>
+
+<h2>What you'll be told about</h2>
+{% set staff = events|rejectattr("it")|list %}{% set it_alerts = events|selectattr("it")|list %}
+<p>There are {{ staff|length }} kinds of staff alert: {{ staff|selectattr("level", "equalto", "action")|list|length }} mean a person needs to act, and the rest are updates. Each channel can take every update, only those that need a person, or nothing.{% if it_alerts %} There are also {{ it_alerts|length }} IT alerts about the system itself; a channel gets them only when an admin turns on "System alerts for IT" for it, whatever it sends to staff.{% endif %}</p>
+<div class="tablewrap"><table>
+  <tr><th>Alert</th><th>Kind</th><th>When it is sent</th><th>Link opens</th></tr>
+  {% for e in events %}
+  <tr><td>{{ e.title }}</td>
+    <td>{% if e.it %}<span class="badge">IT</span>{% elif e.level == "action" %}<span class="badge bad">needs a person</span>{% else %}<span class="badge">update</span>{% endif %}</td>
+    <td>{{ e.when }}</td><td>{{ e.opens }}</td></tr>
+  {% endfor %}
+</table></div>
+<p>The {{ held_hours }}-hour limit and the stage time limits are placeholders. An admin can change them on <a href="{{ url_for('status.page') }}">System status</a> (admins only), and the alerts follow those settings at once.</p>
+
+<h2>Where it reaches you</h2>
+<p>Each channel has its own on/off switch. Its current state:</p>
+<div class="tablewrap"><table>
+  <tr><th>Channel</th><th>Options</th><th>Status today</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.channel.label }}</td><td>{{ r.options }}</td>
+    <td>{% if r.state == "on" %}<span class="badge good">On</span>{% elif r.state == "off" %}<span class="badge bad">Off</span>{% else %}<span class="badge">Not configured</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+<p>Sending texts through a phone carrier's email-to-text address does not work with our current email service, which blocks those addresses. A text service such as Twilio is the reliable route.</p>
+
+<h2>What a message looks like</h2>
+<p>Every alert carries four things only: the referral number, what happened, the time in Pacific time, and a link. For example:</p>
+<blockquote class="card"><strong>Recuperative Care Intake: Referral #12: Missing information: follow-up needed</strong><br>
+Required items are missing or unclear. Staff follow-up is needed. (Oct 17, 2026 11:00 AM PDT)<br>
+<span class="muted">a link to referral 12</span></blockquote>
+<p>No patient details ever leave the system. Alerts never include a name, date of birth, diagnosis, the referring hospital, the email sender, or the subject line. Push, text and chat services are not places for health information.</p>
+<p>The link opens the page only after sign-in, so a forwarded or overheard alert reveals nothing. Every channel is tested with a made-up patient name, birth date, sender and subject planted in the data. A test fails if any of them appears in any channel's message.</p>
+
+<h2>Turning it on and off</h2>
+<p>An admin controls everything from one page: <a href="{{ url_for('notify_admin.page') }}">Admin → Staff notifications</a> (admins only). Changes take effect within 30 seconds, with no restart. A channel sends only when three things are true: the master switch is on, its own switch is on, and IT has set up its connection details.</p>
+<ul>
+  <li><strong>Master switch:</strong> turns every alert off at once. Use it as the emergency stop.</li>
+  <li><strong>Channel switches:</strong> turn one channel on or off. Each card shows On, Off, or Not configured, with the missing setting named.</li>
+  <li><strong>What to send:</strong> each channel picks every update, only when a person is needed, or nothing.</li>
+  <li><strong>Send a test:</strong> sends one test message on that channel, even while it is switched off. It is limited to {{ tests_per_hour }} per hour per channel.</li>
+  <li><strong>Change log:</strong> every switch change is recorded with who made it, when, and the before and after.</li>
+  <li><strong>Recent notifications:</strong> a log of what was sent, on which channel, and whether it went out.</li>
+</ul>
+<p>The page lists which settings each channel uses, by name only. Passwords, tokens, recipient addresses and webhook links are never shown on screen and cannot be typed in there. IT enters them in the server's settings file, out of reach of the web.</p>
+
+<h2>Built to be dependable</h2>
+<p>The notifier runs as its own background service, separate from the website and the mail intake. It checks for new activity every 30 seconds.</p>
+<ul>
+  <li><strong>Never twice:</strong> each alert is recorded before it is sent, so a restart or a second copy of the service cannot repeat it.</li>
+  <li><strong>No backlog blast:</strong> after an outage, anything more than an hour old is skipped rather than sent late. Turning a channel on does not replay old alerts.</li>
+  <li><strong>Careful retries:</strong> a send that certainly failed is retried up to 3 times. One that may already have gone out is never repeated.</li>
+  <li><strong>Can't break intake:</strong> it only reads what the system has already recorded, so a notification problem never stops a referral from being processed.</li>
+  <li><strong>Watched:</strong> it writes a heartbeat every pass, and the system's health check reports it if the heartbeat stops.</li>
+</ul>
+<p>One limit to know: email-based channels report "sent" when the email service accepts the message. A later bounce comes back as an email to the sending mailbox and is not shown on the page. The first real test on any new email-based route should be confirmed by a person.</p>
+
+<h2>Connecting a channel</h2>
+<p>Each channel needs a few details from RCP. They go in the server's settings file, never on the admin page, and a channel stays off until an admin switches it on.</p>
+<div class="tablewrap"><table>
+  <tr><th>Channel</th><th>What RCP provides</th><th>Notes</th></tr>
+  <tr><td>Email</td><td>The staff addresses to notify, and a mailbox to send from (server name, port, username, password)</td><td>Today it sends from a dedicated no-reply mailbox</td></tr>
+  <tr><td>Push (ntfy)</td><td>A topic name, plus an access token if the topic is private</td><td>Staff install the ntfy app and subscribe to the topic</td></tr>
+  <tr><td>Microsoft Teams</td><td>A Workflow link: in the channel, choose <strong>Workflows → Post to a channel when a webhook request is received</strong>, then copy the URL</td><td>Uses the current Workflows format. Teams' older "Incoming Webhook" connectors are retired</td></tr>
+  <tr><td>Slack</td><td>An incoming-webhook URL from a Slack app</td><td></td></tr>
+  <tr><td>Other chat or ticketing</td><td>Any URL that accepts a JSON post</td><td>Receives the event, kind, title, text and link</td></tr>
+  <tr><td>Text (Twilio)</td><td>Account SID, auth token, and a sending number</td><td>Recommended text route; works on every carrier</td></tr>
+  <tr><td>Text (Vonage)</td><td>API key, API secret, and a sender name or number</td><td></td></tr>
+  <tr><td>Text (AWS SNS)</td><td>Region, access key ID, and secret access key</td><td></td></tr>
+</table></div>
+<p>A webhook link works like a password: anyone holding it can post to that channel. To revoke one, delete it in Teams or Slack and remove it from the settings file.</p>
+
+<h2>Open items and decisions for RCP</h2>
+<ul>
+  <li><strong>Staff email list:</strong> which RCP staff addresses should receive alerts? Today only the project team's own two addresses do.</li>
+  <li><strong>Teams channel:</strong> which channel should alerts post to? An RCP admin creates the Workflow link (see above).</li>
+  <li><strong>Text messages:</strong> do staff want texts? If so, set up a Twilio account. Until then SMS stays off.</li>
+  <li><strong>Time limits:</strong> confirm the {{ held_hours }}-hour held-mail limit and the stage time limits, which are placeholders.</li>
+  <li><strong>What each channel sends:</strong> for example, every update to the coordinator's phone and only "needs a person" by email or text.</li>
+  <li><strong>IT alerts:</strong> built. Each channel has a "System alerts for IT" switch, off by default, for problems with the database, disk, mail checker, notifier, backup or website. A separate IT push topic exists for them. Decide who at RCP should subscribe to it.</li>
+</ul>
+{% endblock %}

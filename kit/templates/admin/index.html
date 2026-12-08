@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Administration</h1>
+{% include "_attention.html" %}
+<div class="tablewrap"><table>
+  <tr><th>Version</th><td>{{ version }}</td></tr>
+  <tr><th>Reading packets</th><td>{{ extract_mode }} mode{% if extract_mode == "live" %}, {{ live_used }} of {{ live_limit }} API requests used in the last 24 hours{% endif %}</td></tr>
+  <tr><th>Email intake</th><td>{{ "on" if email_enabled else "off" }}</td></tr>
+  <tr><th>Resource directory</th><td>{{ resource_count }} entries (Orange County list from the event repo; re-check before use)</td></tr>
+</table></div>
+<h2>Admission criteria</h2>
+<p>{{ criteria.title }}: {{ criteria.rules|length }} rules graded per packet, {{ criteria.gaps|length }} with a note where the written rules are unclear.</p>
+<h2>Referrals by stage</h2>
+<div class="tablewrap"><table>
+  {% for r in board %}<tr><th>{{ r.stage|label }}</th><td>{{ r.count }}</td></tr>{% endfor %}
+</table></div>
+<p class="links"><a href="{{ url_for('admin.mail') }}">Mail approvals</a> <a href="{{ url_for('intake') }}">Intake log</a> <a href="{{ url_for('auth.signins') }}">Accounts and sign-ins</a> <a href="{{ url_for('status.page') }}">System status</a> <a href="{{ url_for('notify_admin.page') }}">Staff notifications</a> <a href="{{ url_for('deck.pdf') }}">Pitch deck (PDF)</a> <a href="{{ url_for('deck.video') }}">Walkthrough video</a> <a href="{{ url_for('deck.short_pdf') }}">3-minute pitch (PDF)</a> <a href="{{ url_for('deck.short_video') }}">3-minute video</a> <a href="{{ url_for('notify_admin.guide') }}">Staff notifications guide</a> <a href="{{ url_for('workflow_map.page') }}">Workflow map</a></p>
+{% endblock %}

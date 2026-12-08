@@ -1,0 +1,37 @@
+{% set mi = movein_view(rid) %}
+{% if mi.applies %}
+<section id="move-in" class="movein">
+  <h2>Move-in checklist</h2>
+  {% if mi.stage == "placed" and mi.open %}
+  <p class="notice">Placed with the move-in checklist incomplete: {{ mi.open }} item{{ "s" if mi.open != 1 }} still open.</p>
+  {% endif %}
+  {% if mi.hint %}<p class="muted">{{ mi.hint }}</p>{% endif %}
+  <ul>
+    {% for i in mi["items"] %}{# not mi.items: that is the dict's .items method #}
+    <li>
+      <strong>{{ i.label }}</strong>
+      {% if i.done %}
+      <span class="badge good">done</span>
+      <span class="muted">{{ i.done_by }} · {{ i.done_at|pacific }}{% if i.note %} · {{ i.note }}{% endif %}</span>
+      {% else %}
+      <span class="badge warn">open</span>
+      {% endif %}
+      {% if can_edit %}
+      <form method="post" action="{{ url_for('movein.tick', rid=rid) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="item" value="{{ i.key }}">
+        {% if i.done %}
+        <input type="hidden" name="done" value="0">
+        <button>Untick</button>
+        {% else %}
+        <input type="hidden" name="done" value="1">
+        <label>Note <input name="note" maxlength="200" placeholder="optional"></label>
+        <button>Mark done</button>
+        {% endif %}
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Referral #{{ rid }}, page {{ number }} of {{ total }}</h1>
+<p><a href="{{ url_for('referral', rid=rid) }}">Back to referral</a> · <a href="{{ url_for('pdf', rid=rid) }}#page={{ number }}">Open this page in the PDF</a></p>
+{% if unreadable %}<p class="notice">The text of this PDF could not be read. Open the PDF to see the page.</p>
+{% elif text.strip() %}<pre class="pagetext">{{ text }}</pre>
+{% else %}<p class="notice">This page has no text layer (a scan or fax). Open the PDF to read it.</p>{% endif %}
+<p class="row">
+  {% if number > 1 %}<a href="{{ url_for('page', rid=rid, number=number - 1) }}">Previous page</a>{% endif %}
+  {% if number < total %}<a href="{{ url_for('page', rid=rid, number=number + 1) }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "generated": "2026-10-17",
+  "about": "Corrections to oc-resources.seed.json found when root-c3 re-checked the low/medium entries on 2026-10-17, chosen by the op. Each quote was re-fetched and matched word for word against the visible text of its source_url on 2026-10-17. Applied by tools/import_resources.py by id; the provenance is appended to the entry's notes.",
+  "corrections": [
+    {
+      "id": "oc-workforce-solutions-business-accelerator",
+      "set": {
+        "hours": "Tuesdays, November 17-December 22, 2026 | 10:00 A.M. - 11:30 A.M."
+      },
+      "append_notes": "This is the next English cohort; the October cohort is already under way. Location per the event page: OC Workforce Solutions - North, 675 Placentia Ave., Third Floor, Brea. Attend in person or virtually.",
+      "source_url": "https://www.ocworkforcesolutions.com/event-details/business-accelerator-program-4",
+      "source_quote": "Tuesdays, November 17-December 22, 2026 | 10:00 A.M. - 11:30 A.M.",
+      "verified_date": "2026-10-17"
+    },
+    {
+      "id": "costa-mesa-reconnection-program",
+      "set": {
+        "phone": "(714) 754-5346 (City homeless services line); (714) 754-4977 (reconnection page only, unconfirmed)"
+      },
+      "append_notes": "The City's homeless services page lists (714) 754-5346; the older number appears only on the reconnection page. Read from the Wayback Machine copy of 2026-09-22 because the City's site refuses automated requests. Still low confidence: travel costs are not stated.",
+      "source_url": "https://web.archive.org/web/20260922030955/https://www.costamesaca.gov/government/departments-and-divisions/city-manager-s-office/network-for-homeless-solutions",
+      "source_quote": "To contact the NHS regarding a homelessness-related matter, please call (714) 754-5346 or send an email to costamesanhs@costamesaca.gov",
+      "verified_date": "2026-10-17"
+    },
+    {
+      "id": "working-wardrobes-rebuilding-careers",
+      "append_notes": "Moving in November 2026: in person at 2000 E McFadden Ave through Nov 4; coaching online Nov 5-24; all client services closed Nov 25-30; in person again from Monday, December 7 at 1701 E. Edinger Ave., Building J2, Santa Ana.",
+      "source_url": "https://www.workingwardrobes.org/2026-move/",
+      "source_quote": "Nov 25-30 CLOSED All client services are closed while we finish the move. Starting Monday, December 7 IN PERSON We welcome you to your new home at 1701 E. Edinger Ave., Building J2.",
+      "verified_date": "2026-10-17"
+    }
+  ]
+}

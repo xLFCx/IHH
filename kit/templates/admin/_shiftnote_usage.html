@@ -1,0 +1,19 @@
+{% set u = shiftnote_usage_totals() %}
+<h2>Shift notes</h2>
+<p class="muted">Counts only. The notes themselves, the jottings and client names are never stored.</p>
+{% if not u.notes %}<p>No shift note has been finished yet.</p>{% else %}
+<div class="tablewrap">
+<table class="shiftnote-usage">
+  <tr><th>Notes finished</th><td>{{ u.notes }} (AI {{ u.by_mode.get("live", 0) }}, sample {{ u.by_mode.get("sample", 0) }}, bad-draft demo {{ u.by_mode.get("mistakes", 0) }})</td></tr>
+  <tr><th>Signed-in people who finished one</th><td>{{ u.people }}</td></tr>
+  <tr><th>Sentences kept / removed / edited</th><td>{{ u.kept }} / {{ u.removed }} / {{ u.edited }}</td></tr>
+  <tr><th>Kept after "I checked this myself"</th><td>{{ u.confirmed }}</td></tr>
+  <tr><th>Checks raised: invented number</th><td>{{ u.flag_invented_number }}</td></tr>
+  <tr><th>Checks raised: quote not in jottings</th><td>{{ u.flag_missing_quote }}</td></tr>
+  <tr><th>Checks raised: staff gave a medication</th><td>{{ u.flag_staff_gave_med }}</td></tr>
+  <tr><th>Checks raised: other</th><td>{{ u.flag_other }}</td></tr>
+  <tr><th>Jottings left out of the draft</th><td>{{ u.left_out_jottings }}</td></tr>
+  <tr><th>Last note finished</th><td>{{ u.last_at|pacific }}</td></tr>
+</table>
+</div>
+{% endif %}

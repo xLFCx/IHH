@@ -1,0 +1,12 @@
+{# G21, root-ce: inside the "Move this referral" form. Saved by that form's Save (kit/agreement.py). #}
+{% set a = agreement_for(rid) %}
+{% set agreed = a and a.agreed %}
+<fieldset class="agreement" id="agreement">
+  <legend>Patient agreement</legend>
+  <input type="hidden" name="agreement_field" value="1">
+  <label><input type="checkbox" name="patient_agreed" value="1" {% if agreed %}checked{% endif %}> The patient agreed to recuperative care and heard the house rules.</label>
+  <p class="agreement-status muted">{% if agreed %}Recorded by {{ a.set_by }}, {{ a.set_at|pacific }}.{% elif a %}Marked as not agreed by {{ a.set_by }}, {{ a.set_at|pacific }}.{% else %}Not recorded yet.{% endif %} <a href="{{ url_for('agreement.house_rules') }}">House rules sheet: RCP to supply</a></p>
+  {% if not agreed and "accepted" in v.next_stages %}
+  <p class="box warn agreement-warning">Before accepting: the patient's agreement and the house rules are not recorded yet. Tick the box above if they agreed. You can still accept without it.</p>
+  {% endif %}
+</fieldset>

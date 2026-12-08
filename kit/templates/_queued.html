@@ -1,0 +1,4 @@
+{% if read_queued(rid) %}
+<meta http-equiv="refresh" content="15">
+<p class="notice">Queued for reading. The packet is stored and will be read in the background within a few minutes; this page refreshes by itself.</p>
+{% endif %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Check the draft · {{ title }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('shiftnote.form', client=client.id) }}">Start again</a></p>
+<h1>Check the draft for {{ client.label }}</h1>
+
+{% if mode == "sample" %}
+<p class="notice">Sample draft: written in advance for these sample jottings, not by AI.</p>
+{% elif mode == "mistakes" %}
+<p class="notice">Demo: this sample draft has mistakes planted in it on purpose. See what the checks flag.</p>
+{% else %}
+<p class="notice">Drafted by AI from your jottings. Read every sentence before you keep it.</p>
+{% endif %}
+
+{% if errors %}
+<div class="box bad" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+{% endif %}
+
+<p class="shiftnote-summary">
+  {% if checked.summary.flagged %}
+  <span class="badge badge--not-met">{{ checked.summary.flagged }} of {{ checked.summary.sentences }} sentences need a look</span>
+  {% else %}
+  <span class="badge badge--met">All {{ checked.summary.sentences }} sentences match your jottings</span>
+  {% endif %}
+</p>
+
+{% if checked.left_out %}
+<div class="box warn">
+  <p><strong>Not in the draft.</strong> These jottings were not used. Add them, or leave them out on purpose:</p>
+  <ul class="plain">{% for line in checked.left_out %}<li><q>{{ line }}</q></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if checked.draft.unclear %}
+<div class="box warn">
+  <p><strong>Questions for you.</strong> The draft did not guess these:</p>
+  <ul class="plain">{% for u in checked.draft.unclear %}<li><span class="badge badge--cant-tell">Unclear</span> {{ u.question }} <span class="muted">(<q>{{ u.jotting }}</q>)</span></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('shiftnote.finish') }}" class="shiftnote-review">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="client" value="{{ client.id }}">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <textarea name="jottings" hidden>{{ jottings }}</textarea>
+  <input type="hidden" name="unclear" value="{{ checked.draft.unclear|tojson|forceescape }}">
+  {% set n = namespace(i=0) %}
+  {% for section in checked.draft.sections %}
+  <section class="shiftnote-section">
+    <h2>{{ section.name }}</h2>
+    {% if not section.sentences %}<p class="muted">Nothing for this section.</p>{% endif %}
+    {% for s in section.sentences %}
+    {% set i = n.i %}
+    <article class="card shiftnote-sentence{% if s.problems %} shiftnote-sentence--flagged{% endif %}">
+      <input type="hidden" name="s{{ i }}_section" value="{{ section.name }}">
+      <input type="hidden" name="s{{ i }}_evidence" value="{{ s.evidence|tojson|forceescape }}">
+      <input type="hidden" name="s{{ i }}_goals" value="{{ s.goal_ids|tojson|forceescape }}">
+      <input type="hidden" name="s{{ i }}_orig" value="{{ s.orig if s.orig is defined else s.text }}">
+      <p>
+        {% if s.problems %}<span class="badge badge--not-met">Check this</span>{% else %}<span class="badge badge--met">Matches jottings</span>{% endif %}
+        {% for g in s.goal_ids %}<span class="badge">Goal {{ g }}</span>{% endfor %}
+      </p>
+      {% set label = "Sentence " ~ (i + 1) ~ " of " ~ checked.summary.sentences %}
+      <label for="s{{ i }}_text" class="muted">{{ label }}</label>
+      <textarea id="s{{ i }}_text" name="s{{ i }}_text" rows="2" aria-describedby="s{{ i }}_source{% if s.problems %} s{{ i }}_problems{% endif %}">{{ s.text }}</textarea>
+      <p id="s{{ i }}_source" class="muted">From your jottings: {% for e in s.evidence %}<q>{{ e }}</q>{% if not loop.last %}; {% endif %}{% else %}(none given){% endfor %}</p>
+      {% if s.problems %}
+      <ul id="s{{ i }}_problems" class="shiftnote-problems">{% for p in s.problems %}<li>{{ p.detail }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% set decided = s.decision if s.decision is defined else ("" if s.problems else "keep") %}
+      <fieldset class="shiftnote-decision">
+        <legend>{{ label }}: keep or remove?</legend>
+        <label><input type="radio" name="s{{ i }}_decision" value="keep" {% if decided == "keep" %}checked{% endif %}> Keep</label>
+        <label><input type="radio" name="s{{ i }}_decision" value="remove" {% if decided == "remove" %}checked{% endif %}> Remove</label>
+      </fieldset>
+      {% if s.problems %}
+      <p><label><input type="checkbox" name="s{{ i }}_confirm" value="1" {% if s.confirmed %}checked{% endif %}> I checked this myself: it is what happened.</label></p>
+      {% endif %}
+    </article>
+    {% set n.i = n.i + 1 %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <input type="hidden" name="count" value="{{ n.i }}">
+  <p><button>Finish the note</button></p>
+</form>
+{% endblock %}

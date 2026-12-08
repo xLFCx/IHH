@@ -1,0 +1,46 @@
+<section class="resources">
+  <h2>Resources for stated needs</h2>
+  <p class="notice">Orange County list from the event repo, plus two crisis hotlines added with their sources. Each entry says where it came from and when it was checked. Re-check with the organization before giving it to anyone.</p>
+  {% if v.needs_set %}
+  <p class="needs-source">Needs set by {{ v.needs_set.set_by }} at {{ v.needs_set.set_at|pacific }}.</p>
+  {% else %}
+  <p class="needs-source">Needs as read from the packet.</p>
+  {% endif %}
+  {% if can_edit and v.processed %}
+  <details class="needs-picker">
+    <summary>Change needs</summary>
+    <form method="post" action="{{ url_for('needs.set_needs', rid=rid) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset>
+        <legend>Tick every need this person has</legend>
+        {% for tag in need_tag_list %}
+        <label><input type="checkbox" name="tag" value="{{ tag }}"{% if tag in v.need_tags %} checked{% endif %}> {{ tag|label }}</label>
+        {% endfor %}
+      </fieldset>
+      <button>Save needs</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if not v.resources %}<p>{% if v.needs_set %}No needs are ticked.{% else %}No social needs are stated in the packet.{% endif %}</p>{% endif %}
+  {% for tag, entries in v.resources.items() %}
+  <h3>{{ tag|label }}</h3>
+  {% if not entries %}<p class="muted">Nothing in the directory for this need. Ask RCP staff; do not look up or guess a number.</p>{% endif %}
+  <ul class="resource-list">
+  {% for e in entries %}
+    <li class="resource">
+      <strong>{{ e.name }}</strong>
+      {% if e.referral_required %}<span class="badge badge--referral">Referral needed</span>{% endif %}
+      {% if e.confidence != "high" %}<span class="badge badge--confidence-{{ e.confidence }}">Confidence: {{ e.confidence }}</span>{% endif %}
+      <dl class="resource-facts">
+        <dt>Phone</dt><dd>{{ e.phone or "unknown" }}</dd>
+        <dt>Hours</dt><dd>{{ e.hours or "unknown" }}</dd>
+        <dt>Eligibility</dt><dd>{{ e.eligibility or "unknown" }}</dd>
+        {% if e.url %}<dt>Website</dt><dd><a href="{{ e.url }}" rel="noopener">{{ e.url }}</a></dd>{% endif %}
+      </dl>
+      <p class="muted">Checked {{ e.verified_date }} · <a href="{{ e.source_url }}" rel="noopener">Source</a></p>
+      {% if e.notes %}<details><summary>Notes</summary><p>{{ e.notes }}</p></details>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% endfor %}
+</section>

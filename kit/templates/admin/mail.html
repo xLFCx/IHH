@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Mail approvals</h1>
+<p class="notice">Email to the intake address becomes a referral when the sender's own domain signed the message (DKIM) and the sender is approved here, either as that exact address or, for an organisation's own domain, everyone at it. Anything else waits on this page. The decision is acted on within about a minute.</p>
+
+<h2>Waiting for a decision</h2>
+{% if not held %}<p>Nothing is waiting.</p>{% endif %}
+{% for h in held %}
+<div class="card">
+  <div class="row"><strong>{{ h.subject or "(no subject)" }}</strong>
+    {% if h.verified %}<span class="badge good">verified</span>{% else %}<span class="badge bad">unverified</span>{% endif %}</div>
+  <div class="muted">{{ h.held_at|pacific }} · {{ h.sender }} · domain {{ h.domain }}</div>
+  <p>Attachments: {{ h.attachments }}</p>
+  {% if h.verified and public_provider(h.domain) %}
+  <p>{{ h.domain }} signed this message, so it really comes from {{ h.sender }}. {{ h.domain }} is a public mail provider that anyone can sign up to, so only this exact address can be approved: approving lets in mail from only {{ h.sender }}, never anyone else @{{ h.domain }}.</p>
+  {% elif h.verified %}
+  <p>{{ h.domain }} signed this message, so it really comes from {{ h.sender }}. Approve only this address, or anyone @{{ h.domain }} if that domain belongs to one organisation you trust.</p>
+  {% else %}
+  <p>The sender could not be verified: {{ h.why }}. It may be forged. Accepting it approves this one message only.</p>
+  {% endif %}
+  {% if h.decision %}
+  <p class="muted">{{ h.decision|label }} by {{ h.decided_by }}, waiting for the next mail check.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('admin.mail_decide', held_id=h.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if h.verified %}
+    <button name="action" value="approve_address">Approve only {{ h.sender }}</button>
+    <button name="action" value="decline_address">Decline only {{ h.sender }}</button>
+    {% if not public_provider(h.domain) %}
+    <button name="action" value="approve_domain">Approve anyone @{{ h.domain }}</button>
+    <button name="action" value="decline_domain">Decline anyone @{{ h.domain }}</button>
+    {% endif %}
+    {% else %}
+    <button name="action" value="accept_once">Accept this one</button>
+    <button name="action" value="reject">Reject</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+
+<h2>Sender addresses</h2>
+{% if not addresses %}<p>No single addresses approved or declined yet.</p>{% endif %}
+{% if addresses %}
+<div class="tablewrap"><table>
+  <tr><th>Address</th><th>Status</th><th>By</th><th>When</th><th></th></tr>
+  {% for a in addresses %}
+  <tr><td>{{ a.address }}</td>
+    <td><span class="badge {{ 'good' if a.status == 'approved' else 'bad' }}">{{ a.status }}</span></td>
+    <td>{{ a.decided_by }}</td><td>{{ a.decided_at|pacific }}</td>
+    <td><form method="post" action="{{ url_for('admin.mail_remove_domain') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="domain" value="{{ a.address }}">
+      <button>Remove</button></form></td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+<h2>Sender domains (everyone at the domain)</h2>
+{% if not domains %}<p>No domains approved or declined yet.</p>{% endif %}
+{% if domains %}
+<div class="tablewrap"><table>
+  <tr><th>Domain</th><th>Status</th><th>By</th><th>When</th><th></th></tr>
+  {% for d in domains %}
+  <tr><td>{{ d.domain }}</td>
+    <td><span class="badge {{ 'good' if d.status == 'approved' else 'bad' }}">{{ d.status }}</span></td>
+    <td>{{ d.decided_by }}</td><td>{{ d.decided_at|pacific }}</td>
+    <td><form method="post" action="{{ url_for('admin.mail_remove_domain') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="domain" value="{{ d.domain }}">
+      <button>Remove</button></form></td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+<p><a href="{{ url_for('intake') }}">Intake log</a></p>
+{% endblock %}
